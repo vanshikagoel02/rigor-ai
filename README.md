@@ -1,111 +1,75 @@
+# RIGOR-AI
 
-# 🛡️ RIGOR-AI: Retrieval Integrity & Grounding Observation for RAG Systems
+RIGOR-AI audits a question and its retrieved passages before a RAG application answers. Phase 1 reports which parts of the question have extractable evidence, cites the exact source text, and withholds evidence release when the passages are insufficient or conflict. It works locally on CPU.
 
-> **"Stop measuring RAG by the answer. Start measuring the context."**
+## Run on Windows
 
-![Status](https://img.shields.io/badge/Status-Prototype-green)
-![Python](https://img.shields.io/badge/Python-3.9%2B-blue)
-![Streamlit](https://img.shields.io/badge/Streamlit-1.32-red)
-![License](https://img.shields.io/badge/License-MIT-purple)
+Use 64-bit Python 3.12 and Git. Open PowerShell in the directory where you want the project. The commands invoke the virtual environment directly.
 
-## 💡 The Problem
-In Retrieval-Augmented Generation (RAG), **garbage in = garbage out**. 
-Most RAG systems blindly trust the retrieved context, leading to hallucinations when the retrieval is irrelevant, incomplete, or redundant. Debugging "why the LLM hallucinated" is often a black box.
-
-## 🚀 The Solution
-**RIGOR-AI** is an auditing layer that sits *between* your Retriever and your Generator. It evaluates the quality of retrieved chunks **before** they reach the LLM. 
-
-It assigns a **Retrieval Integrity Score** and generates a human-readable audit report, ensuring that your RAG pipeline is **explainable, reliable, and safe**.
-
-## ✨ Key Features
-
-### 🛡️ Pre-Generation Integrity Audit
-Don't waste tokens on bad context. RIGOR-AI analyzes chunks for:
-- **Relevance**: semantic similarity to the query.
-- **Coverage**: Are key concepts from the query missing in the chunks?
-- **Redundancy**: Are multiple chunks saying the same thing?
-
-### 📊 Quantifiable "Integrity Score"
-Get a single confidence score (0-100%) for your retrieval step.
-- **Safe (80-100)**: Proceed to generation.
-- **Risky (50-79)**: Proceed with caution / add warning.
-- **Insufficient (<50)**: Halt generation or fallback to web search.
-
-### 📄 Automated PDF Audit Reports
-Generate professional PDF reports of the audit for compliance and debugging. Perfect for enterprise trails.
-
-### 🧠 Grounded Answer Generation
-Includes a built-in Answer Generator that only produces responses if the Integrity Score meets a safety threshold, citing specific chunks as sources.
-
-## 🛠️ Tech Stack
-- **Frontend**: [Streamlit](https://streamlit.io/) (Custom CSS for "Dark Mode" aesthetic)
-- **NLP Engine**: 
-  - `spacy` (Key phrase extraction, concept mapping)
-  - `sentence-transformers` (Semantic similarity embeddings)
-- **Visualization**: `plotly` (Interactive charts), `reportlab` (PDF generation)
-
-## 📂 Project Structure
-
-```json
-{
-rigor-ai/
-├── app.py                 # Main Streamlit application entry point
-├── requirements.txt       # Project dependencies
-├── README.md              # Project documentation
-├── src/                   # Core logic and modules
-│   ├── auditor.py         # Main auditing engine
-│   ├── metrics.py         # Scoring and metric calculations
-│   ├── report_generator.py# PDF report generation logic
-│   ├── text_utils.py      # Text processing and normalization
-│   ├── answer_generator.py# Grounded answer generation
-│   └── explainer.py       # Explanation logic
-└── utils/                 # Utility functions
-    └── visualizers.py     # UI components and visualization helpers
-}
+```powershell
+git clone --branch rigor-v2/phase-1-intelligence https://github.com/vanshikagoel02/rigor-ai.git
+cd rigor-ai
+py -3.12 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.lock -r requirements-parser.txt
+.\.venv\Scripts\python.exe -m scripts.setup_models --reranker
+.\.venv\Scripts\python.exe verify_backend.py
+.\.venv\Scripts\python.exe -m streamlit run app.py
 ```
 
-## 🏁 Getting Started
+Open the local address printed by Streamlit, normally http://localhost:8501. If you already have a checkout, use a separate folder for the clone so that local edits are preserved.
 
-### Prerequisites
-- Python 3.9+
-- A working internet connection (for downloading models)
+The setup downloads revision-pinned ONNX graphs, tokenizers and configuration files. All four model directories total about 300 MiB. The reranker is optional in the application. Install it to run the full test suite. The setup validates graph SHA-256 hashes and can be rerun after an interrupted download.
 
-### Installation
+### Offline use
 
-1. **Clone the Repo**
-   ```bash
-   git clone https://github.com/vanshikagoel02/rigor-ai.git
-   cd rigor-ai
-   ```
+Complete package and model setup online once on the demo PC. The audit, benchmark and Streamlit application read local models. By default the graphs live under the current user's `.cache/rigor-ai` directory. To move the cache between machines, copy that whole directory and set the variable before launching the app.
 
-2. **Install Dependencies**
-   ```bash
-   pip install -r requirements.txt
-   ```
+```powershell
+$env:RIGOR_MODELS = "D:\models\rigor-ai"
+.\.venv\Scripts\python.exe -m streamlit run app.py --browser.gatherUsageStats=false
+```
 
-3. **Download NLP Models**
-   The system will automatically download `en_core_web_sm` and `all-MiniLM-L6-v2` on the first run.
+For a fresh offline Windows PC, download wheels on an online **Windows x64 machine using the same Python minor version**, copy the wheelhouse, repository and model cache to the demo machine, and install from the wheelhouse.
 
-4. **Run the App**
-   ```bash
-   streamlit run app.py
-   ```
+```powershell
+.\.venv\Scripts\python.exe -m pip download --only-binary=:all: -r requirements.lock -r requirements-parser.txt -d wheelhouse
+# On the offline machine, from the project folder after creating .venv
+.\.venv\Scripts\python.exe -m pip install --no-index --find-links wheelhouse -r requirements.lock en-core-web-sm==3.8.0
+```
 
-## 🎯 How to Demo (for Hackathon Judges)
-1. **Load Demo Scenario**: Click the "Load Demo Scenario" button in the sidebar.
-2. **Run Audit**: Watch the Integrity Score calculate in real-time.
-3. **Analyze**: Show the "Missing Concepts" tab to demonstrate explainability.
-4. **Report**: Click "Download Audit Report" to show the PDF generation capability.
-5. **Upload**: Upload a custom PDF to show it works on real data!
+The semantic engine reports a setup error for missing models. Select **Lexical fallback** explicitly for token overlap and exact duplicate inspection. This mode cannot release an answer and reports unknown semantic metrics.
 
-## 🔮 Future Roadmap
-- [ ] **API Endpoint**: Serve RIGOR-AI as a microservice middleware.
-- [ ] ** hallucinations detection**: Post-generation consistency check.
-- [ ] **Custom thresholds**: Allow users to set their own "Safe/Risky" boundaries.
+## Try the demo
 
-## 🤝 Contributing
-Built with ❤️ by **[Team Name - shreyagoel1801]**. 
-Pull requests are welcome!
+1. Select **Example → Complete evidence** and run the audit. Inspect the fee and deadline rows, the source sentences, and the extracted character offsets.
+2. Switch to **Missing detail**, run again, and inspect the missing deadline. Add an explicit date in the editable text field and rerun.
+3. Select **Conflicting dates**. Inspect the two source sentences under **Diagnostics**. The contradiction gate can block evidence release even with a high composite score.
+4. Switch to **Manual** to paste other questions and retrieved chunks, separated by blank lines. Use a vertical bar to separate manual aspects. **Upload** accepts text, Markdown and searchable PDFs. It treats paragraphs as supplied context in document order.
+5. Download the PDF for a readable audit or the JSON for the complete evidence matrix, original chunks, rank, offsets, policy, models and decisions. Editing an input marks the displayed previous result until the next audit.
 
----
-*Built for [DataForge - IIT Roorkee] 2026.*
+## Reproduce verification and evaluation
+
+```powershell
+.\.venv\Scripts\python.exe -m pytest -q
+.\.venv\Scripts\python.exe -m pytest -q -m models
+.\.venv\Scripts\python.exe -m evaluation.benchmark --output evaluation/results/local-run.json
+```
+
+The benchmark contains 40 authored English regression cases in disjoint source groups. The primary outcome is whether to release extractive evidence. Inspect the 24 held-out cases separately. The saved run includes the original algorithm, a semantic relevance-only policy and the full Phase 1 policy. See the [methods, limitations and poster results](docs/phase1.md) and [individual predictions](evaluation/results/benchmark.json).
+
+## Project map
+
+| Path | Responsibility |
+| --- | --- |
+| app.py | Streamlit inputs, persistent report, evidence inspector, exports |
+| src/auditor.py, src/schemas.py | Shared audit entry point, result types and chunk identity |
+| src/config.py, src/model_manifest.json, src/models.py | Decision settings, pinned assets, local batched model inference |
+| src/intelligence/ | Relevance, aspect extraction, evidence coverage, scope checks, duplicates, contradictions, sufficiency and scoring |
+| src/answer_generator.py, src/explainer.py, src/report_generator.py | Cited extracts, failure-specific recommendations, JSON/PDF reports |
+| src/baseline/ | Original lexical implementation with a package-local import |
+| evaluation/ | Fixed reference labels, benchmark runner and saved results |
+| tests/, scripts/setup_models.py | Contract, UI, real-model tests and offline setup |
+
+### Attribution
+
+The original DataForge – IIT Roorkee 2026 hackathon prototype is preserved at [d3a2b9c](https://github.com/vanshikagoel02/rigor-ai/tree/d3a2b9cbffecad6016782583716b125b961f2d8a). Its README credits shreyagoel1801, and the repository history records Vanshika Goel. This branch extends the team prototype with a Phase 1 evidence audit and regression study. Model authors and related research are credited in the methods. Source indexing, corrective retrieval, generative answering and claim verification are future phases.

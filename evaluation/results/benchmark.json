@@ -1,0 +1,5086 @@
+{
+  "task": "Accept only sufficient evidence; Needs correction and Insufficient both abstain.",
+  "baseline_commit": "d3a2b9cbffecad6016782583716b125b961f2d8a",
+  "dataset_sha256": "f4c83f447412c7cb9aa4b3916ebe49922ef81353803bf0116731ddeaf38ce134",
+  "policy": {
+    "weights": [
+      0.25,
+      0.3,
+      0.3,
+      0.1,
+      0.05
+    ],
+    "relevant": 0.28,
+    "topic": 0.27,
+    "qa_margin": 1.5,
+    "duplicate_cosine": 0.78,
+    "duplicate_entailment": 0.66,
+    "claim_similarity": 0.48,
+    "conflict": 0.72,
+    "accept_score": 62,
+    "semantic_only_accept": 0.5,
+    "max_pairs": 32,
+    "max_duplicate_pairs": 32,
+    "max_chunks": 32,
+    "max_sentences": 100,
+    "max_aspects": 10,
+    "candidates": 6,
+    "head_weight": 0.75
+  },
+  "model_manifest": {
+    "encoder": {
+      "repo": "sentence-transformers/all-MiniLM-L6-v2",
+      "revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+      "graph": "onnx/model_quint8_avx2.onnx",
+      "sha256": "b941bf19f1f1283680f449fa6a7336bb5600bdcd5f84d10ddc5cd72218a0fd21"
+    },
+    "reranker": {
+      "repo": "cross-encoder/ms-marco-MiniLM-L6-v2",
+      "revision": "233902d25c440f23af6f7d6e94d2946bac0bee0a",
+      "graph": "onnx/model_quint8_avx2.onnx",
+      "sha256": "c80a8b34256ea453093d612e3ac48d3d965a0c0a48c7906709af8b8e28461bf9"
+    },
+    "nli": {
+      "repo": "cross-encoder/nli-deberta-v3-small",
+      "revision": "fa2804872c3b4bd748f38c0185cc85775361e735",
+      "graph": "onnx/model_quint8_avx2.onnx",
+      "sha256": "03c2221313dc0c3eac9cec1f746d1319d33f2c2901fcce1c0f08f4daac9b6dae"
+    },
+    "qa": {
+      "repo": "onnx-community/tinyroberta-squad2-ONNX",
+      "revision": "7c9f69b7e6228375169a4553bcfa6639152e3a69",
+      "graph": "onnx/model_quantized.onnx",
+      "sha256": "4db70e7a019e32bf652fb9d30a5c24d18b6949fae2f1dd00d9fe6d43052b77cd"
+    }
+  },
+  "parser": "3.8.0",
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "python": "3.12.16",
+  "cold_model_init_s": {
+    "original": 0,
+    "semantic_only": 0.1696641210000962,
+    "phase1": 1.8470766610000737
+  },
+  "summary": {
+    "dev": {
+      "original": {
+        "n": 16,
+        "tp": 0,
+        "tn": 8,
+        "fp": 1,
+        "fn": 7,
+        "accuracy": 0.5,
+        "precision": 0.0,
+        "recall": 0.0,
+        "macro_f1": 0.3333333333333333,
+        "false_acceptance": 0.1111111111111111,
+        "false_abstention": 1.0,
+        "median_latency_s": 4.641750012979173e-05,
+        "by_category": {
+          "answerable": {
+            "n": 2,
+            "tp": 0,
+            "tn": 0,
+            "fp": 0,
+            "fn": 2,
+            "accuracy": 0.0,
+            "precision": null,
+            "recall": 0.0,
+            "macro_f1": 0.0,
+            "false_acceptance": null,
+            "false_abstention": 1.0
+          },
+          "complementary": {
+            "n": 1,
+            "tp": 0,
+            "tn": 0,
+            "fp": 0,
+            "fn": 1,
+            "accuracy": 0.0,
+            "precision": null,
+            "recall": 0.0,
+            "macro_f1": 0.0,
+            "false_acceptance": null,
+            "false_abstention": 1.0
+          },
+          "dates": {
+            "n": 1,
+            "tp": 0,
+            "tn": 1,
+            "fp": 0,
+            "fn": 0,
+            "accuracy": 1.0,
+            "precision": null,
+            "recall": null,
+            "macro_f1": 1.0,
+            "false_acceptance": 0.0,
+            "false_abstention": null
+          },
+          "distractor": {
+            "n": 1,
+            "tp": 0,
+            "tn": 1,
+            "fp": 0,
+            "fn": 0,
+            "accuracy": 1.0,
+            "precision": null,
+            "recall": null,
+            "macro_f1": 1.0,
+            "false_acceptance": 0.0,
+            "false_abstention": null
+          },
+          "empty": {
+            "n": 1,
+            "tp": 0,
+            "tn": 1,
+            "fp": 0,
+            "fn": 0,
+            "accuracy": 1.0,
+            "precision": null,
+            "recall": null,
+            "macro_f1": 1.0,
+            "false_acceptance": 0.0,
+            "false_abstention": null
+          },
+          "exact_duplicate": {
+            "n": 1,
+            "tp": 0,
+            "tn": 0,
+            "fp": 0,
+            "fn": 1,
+            "accuracy": 0.0,
+            "precision": null,
+            "recall": 0.0,
+            "macro_f1": 0.0,
+            "false_acceptance": null,
+            "false_abstention": 1.0
+          },
+          "keyword_stuffing": {
+            "n": 1,
+            "tp": 0,
+            "tn": 0,
+            "fp": 1,
+            "fn": 0,
+            "accuracy": 0.0,
+            "precision": 0.0,
+            "recall": null,
+            "macro_f1": 0.0,
+            "false_acceptance": 1.0,
+            "false_abstention": null
+          },
+          "near_duplicate": {
+            "n": 1,
+            "tp": 0,
+            "tn": 0,
+            "fp": 0,
+            "fn": 1,
+            "accuracy": 0.0,
+            "precision": null,
+            "recall": 0.0,
+            "macro_f1": 0.0,
+            "false_acceptance": null,
+            "false_abstention": 1.0
+          },
+          "negation": {
+            "n": 1,
+            "tp": 0,
+            "tn": 1,
+            "fp": 0,
+            "fn": 0,
+            "accuracy": 1.0,
+            "precision": null,
+            "recall": null,
+            "macro_f1": 1.0,
+            "false_acceptance": 0.0,
+            "false_abstention": null
+          },
+          "numbers": {
+            "n": 1,
+            "tp": 0,
+            "tn": 1,
+            "fp": 0,
+            "fn": 0,
+            "accuracy": 1.0,
+            "precision": null,
+            "recall": null,
+            "macro_f1": 1.0,
+            "false_acceptance": 0.0,
+            "false_abstention": null
+          },
+          "paraphrase": {
+            "n": 1,
+            "tp": 0,
+            "tn": 0,
+            "fp": 0,
+            "fn": 1,
+            "accuracy": 0.0,
+            "precision": null,
+            "recall": 0.0,
+            "macro_f1": 0.0,
+            "false_acceptance": null,
+            "false_abstention": 1.0
+          },
+          "partial": {
+            "n": 2,
+            "tp": 0,
+            "tn": 2,
+            "fp": 0,
+            "fn": 0,
+            "accuracy": 1.0,
+            "precision": null,
+            "recall": null,
+            "macro_f1": 1.0,
+            "false_acceptance": 0.0,
+            "false_abstention": null
+          },
+          "temporal": {
+            "n": 1,
+            "tp": 0,
+            "tn": 0,
+            "fp": 0,
+            "fn": 1,
+            "accuracy": 0.0,
+            "precision": null,
+            "recall": 0.0,
+            "macro_f1": 0.0,
+            "false_acceptance": null,
+            "false_abstention": 1.0
+          },
+          "unanswerable": {
+            "n": 1,
+            "tp": 0,
+            "tn": 1,
+            "fp": 0,
+            "fn": 0,
+            "accuracy": 1.0,
+            "precision": null,
+            "recall": null,
+            "macro_f1": 1.0,
+            "false_acceptance": 0.0,
+            "false_abstention": null
+          }
+        }
+      },
+      "semantic_only": {
+        "n": 16,
+        "tp": 7,
+        "tn": 2,
+        "fp": 7,
+        "fn": 0,
+        "accuracy": 0.5625,
+        "precision": 0.5,
+        "recall": 1.0,
+        "macro_f1": 0.5151515151515151,
+        "false_acceptance": 0.7777777777777778,
+        "false_abstention": 0.0,
+        "median_latency_s": 0.0033340034999582713,
+        "by_category": {
+          "answerable": {
+            "n": 2,
+            "tp": 2,
+            "tn": 0,
+            "fp": 0,
+            "fn": 0,
+            "accuracy": 1.0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "macro_f1": 1.0,
+            "false_acceptance": null,
+            "false_abstention": 0.0
+          },
+          "complementary": {
+            "n": 1,
+            "tp": 1,
+            "tn": 0,
+            "fp": 0,
+            "fn": 0,
+            "accuracy": 1.0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "macro_f1": 1.0,
+            "false_acceptance": null,
+            "false_abstention": 0.0
+          },
+          "dates": {
+            "n": 1,
+            "tp": 0,
+            "tn": 0,
+            "fp": 1,
+            "fn": 0,
+            "accuracy": 0.0,
+            "precision": 0.0,
+            "recall": null,
+            "macro_f1": 0.0,
+            "false_acceptance": 1.0,
+            "false_abstention": null
+          },
+          "distractor": {
+            "n": 1,
+            "tp": 0,
+            "tn": 1,
+            "fp": 0,
+            "fn": 0,
+            "accuracy": 1.0,
+            "precision": null,
+            "recall": null,
+            "macro_f1": 1.0,
+            "false_acceptance": 0.0,
+            "false_abstention": null
+          },
+          "empty": {
+            "n": 1,
+            "tp": 0,
+            "tn": 1,
+            "fp": 0,
+            "fn": 0,
+            "accuracy": 1.0,
+            "precision": null,
+            "recall": null,
+            "macro_f1": 1.0,
+            "false_acceptance": 0.0,
+            "false_abstention": null
+          },
+          "exact_duplicate": {
+            "n": 1,
+            "tp": 1,
+            "tn": 0,
+            "fp": 0,
+            "fn": 0,
+            "accuracy": 1.0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "macro_f1": 1.0,
+            "false_acceptance": null,
+            "false_abstention": 0.0
+          },
+          "keyword_stuffing": {
+            "n": 1,
+            "tp": 0,
+            "tn": 0,
+            "fp": 1,
+            "fn": 0,
+            "accuracy": 0.0,
+            "precision": 0.0,
+            "recall": null,
+            "macro_f1": 0.0,
+            "false_acceptance": 1.0,
+            "false_abstention": null
+          },
+          "near_duplicate": {
+            "n": 1,
+            "tp": 1,
+            "tn": 0,
+            "fp": 0,
+            "fn": 0,
+            "accuracy": 1.0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "macro_f1": 1.0,
+            "false_acceptance": null,
+            "false_abstention": 0.0
+          },
+          "negation": {
+            "n": 1,
+            "tp": 0,
+            "tn": 0,
+            "fp": 1,
+            "fn": 0,
+            "accuracy": 0.0,
+            "precision": 0.0,
+            "recall": null,
+            "macro_f1": 0.0,
+            "false_acceptance": 1.0,
+            "false_abstention": null
+          },
+          "numbers": {
+            "n": 1,
+            "tp": 0,
+            "tn": 0,
+            "fp": 1,
+            "fn": 0,
+            "accuracy": 0.0,
+            "precision": 0.0,
+            "recall": null,
+            "macro_f1": 0.0,
+            "false_acceptance": 1.0,
+            "false_abstention": null
+          },
+          "paraphrase": {
+            "n": 1,
+            "tp": 1,
+            "tn": 0,
+            "fp": 0,
+            "fn": 0,
+            "accuracy": 1.0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "macro_f1": 1.0,
+            "false_acceptance": null,
+            "false_abstention": 0.0
+          },
+          "partial": {
+            "n": 2,
+            "tp": 0,
+            "tn": 0,
+            "fp": 2,
+            "fn": 0,
+            "accuracy": 0.0,
+            "precision": 0.0,
+            "recall": null,
+            "macro_f1": 0.0,
+            "false_acceptance": 1.0,
+            "false_abstention": null
+          },
+          "temporal": {
+            "n": 1,
+            "tp": 1,
+            "tn": 0,
+            "fp": 0,
+            "fn": 0,
+            "accuracy": 1.0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "macro_f1": 1.0,
+            "false_acceptance": null,
+            "false_abstention": 0.0
+          },
+          "unanswerable": {
+            "n": 1,
+            "tp": 0,
+            "tn": 0,
+            "fp": 1,
+            "fn": 0,
+            "accuracy": 0.0,
+            "precision": 0.0,
+            "recall": null,
+            "macro_f1": 0.0,
+            "false_acceptance": 1.0,
+            "false_abstention": null
+          }
+        }
+      },
+      "phase1": {
+        "n": 16,
+        "tp": 6,
+        "tn": 9,
+        "fp": 0,
+        "fn": 1,
+        "accuracy": 0.9375,
+        "precision": 1.0,
+        "recall": 0.8571428571428571,
+        "macro_f1": 0.9352226720647774,
+        "false_acceptance": 0.0,
+        "false_abstention": 0.14285714285714285,
+        "median_latency_s": 0.02180295000005117,
+        "by_category": {
+          "answerable": {
+            "n": 2,
+            "tp": 2,
+            "tn": 0,
+            "fp": 0,
+            "fn": 0,
+            "accuracy": 1.0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "macro_f1": 1.0,
+            "false_acceptance": null,
+            "false_abstention": 0.0
+          },
+          "complementary": {
+            "n": 1,
+            "tp": 0,
+            "tn": 0,
+            "fp": 0,
+            "fn": 1,
+            "accuracy": 0.0,
+            "precision": null,
+            "recall": 0.0,
+            "macro_f1": 0.0,
+            "false_acceptance": null,
+            "false_abstention": 1.0
+          },
+          "dates": {
+            "n": 1,
+            "tp": 0,
+            "tn": 1,
+            "fp": 0,
+            "fn": 0,
+            "accuracy": 1.0,
+            "precision": null,
+            "recall": null,
+            "macro_f1": 1.0,
+            "false_acceptance": 0.0,
+            "false_abstention": null
+          },
+          "distractor": {
+            "n": 1,
+            "tp": 0,
+            "tn": 1,
+            "fp": 0,
+            "fn": 0,
+            "accuracy": 1.0,
+            "precision": null,
+            "recall": null,
+            "macro_f1": 1.0,
+            "false_acceptance": 0.0,
+            "false_abstention": null
+          },
+          "empty": {
+            "n": 1,
+            "tp": 0,
+            "tn": 1,
+            "fp": 0,
+            "fn": 0,
+            "accuracy": 1.0,
+            "precision": null,
+            "recall": null,
+            "macro_f1": 1.0,
+            "false_acceptance": 0.0,
+            "false_abstention": null
+          },
+          "exact_duplicate": {
+            "n": 1,
+            "tp": 1,
+            "tn": 0,
+            "fp": 0,
+            "fn": 0,
+            "accuracy": 1.0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "macro_f1": 1.0,
+            "false_acceptance": null,
+            "false_abstention": 0.0
+          },
+          "keyword_stuffing": {
+            "n": 1,
+            "tp": 0,
+            "tn": 1,
+            "fp": 0,
+            "fn": 0,
+            "accuracy": 1.0,
+            "precision": null,
+            "recall": null,
+            "macro_f1": 1.0,
+            "false_acceptance": 0.0,
+            "false_abstention": null
+          },
+          "near_duplicate": {
+            "n": 1,
+            "tp": 1,
+            "tn": 0,
+            "fp": 0,
+            "fn": 0,
+            "accuracy": 1.0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "macro_f1": 1.0,
+            "false_acceptance": null,
+            "false_abstention": 0.0
+          },
+          "negation": {
+            "n": 1,
+            "tp": 0,
+            "tn": 1,
+            "fp": 0,
+            "fn": 0,
+            "accuracy": 1.0,
+            "precision": null,
+            "recall": null,
+            "macro_f1": 1.0,
+            "false_acceptance": 0.0,
+            "false_abstention": null
+          },
+          "numbers": {
+            "n": 1,
+            "tp": 0,
+            "tn": 1,
+            "fp": 0,
+            "fn": 0,
+            "accuracy": 1.0,
+            "precision": null,
+            "recall": null,
+            "macro_f1": 1.0,
+            "false_acceptance": 0.0,
+            "false_abstention": null
+          },
+          "paraphrase": {
+            "n": 1,
+            "tp": 1,
+            "tn": 0,
+            "fp": 0,
+            "fn": 0,
+            "accuracy": 1.0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "macro_f1": 1.0,
+            "false_acceptance": null,
+            "false_abstention": 0.0
+          },
+          "partial": {
+            "n": 2,
+            "tp": 0,
+            "tn": 2,
+            "fp": 0,
+            "fn": 0,
+            "accuracy": 1.0,
+            "precision": null,
+            "recall": null,
+            "macro_f1": 1.0,
+            "false_acceptance": 0.0,
+            "false_abstention": null
+          },
+          "temporal": {
+            "n": 1,
+            "tp": 1,
+            "tn": 0,
+            "fp": 0,
+            "fn": 0,
+            "accuracy": 1.0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "macro_f1": 1.0,
+            "false_acceptance": null,
+            "false_abstention": 0.0
+          },
+          "unanswerable": {
+            "n": 1,
+            "tp": 0,
+            "tn": 1,
+            "fp": 0,
+            "fn": 0,
+            "accuracy": 1.0,
+            "precision": null,
+            "recall": null,
+            "macro_f1": 1.0,
+            "false_acceptance": 0.0,
+            "false_abstention": null
+          }
+        },
+        "decision_accuracy": 0.9375,
+        "pairs": {
+          "duplicates": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 1,
+            "precision": 1.0,
+            "recall": 0.5
+          },
+          "conflicts": {
+            "tp": 3,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0
+          }
+        }
+      }
+    },
+    "test": {
+      "original": {
+        "n": 24,
+        "tp": 0,
+        "tn": 11,
+        "fp": 3,
+        "fn": 10,
+        "accuracy": 0.4583333333333333,
+        "precision": 0.0,
+        "recall": 0.0,
+        "macro_f1": 0.3142857142857143,
+        "false_acceptance": 0.21428571428571427,
+        "false_abstention": 1.0,
+        "median_latency_s": 3.942800003642333e-05,
+        "by_category": {
+          "answerable": {
+            "n": 2,
+            "tp": 0,
+            "tn": 0,
+            "fp": 0,
+            "fn": 2,
+            "accuracy": 0.0,
+            "precision": null,
+            "recall": 0.0,
+            "macro_f1": 0.0,
+            "false_acceptance": null,
+            "false_abstention": 1.0
+          },
+          "complementary": {
+            "n": 1,
+            "tp": 0,
+            "tn": 0,
+            "fp": 0,
+            "fn": 1,
+            "accuracy": 0.0,
+            "precision": null,
+            "recall": 0.0,
+            "macro_f1": 0.0,
+            "false_acceptance": null,
+            "false_abstention": 1.0
+          },
+          "dates": {
+            "n": 1,
+            "tp": 0,
+            "tn": 1,
+            "fp": 0,
+            "fn": 0,
+            "accuracy": 1.0,
+            "precision": null,
+            "recall": null,
+            "macro_f1": 1.0,
+            "false_acceptance": 0.0,
+            "false_abstention": null
+          },
+          "distractor": {
+            "n": 2,
+            "tp": 0,
+            "tn": 2,
+            "fp": 0,
+            "fn": 0,
+            "accuracy": 1.0,
+            "precision": null,
+            "recall": null,
+            "macro_f1": 1.0,
+            "false_acceptance": 0.0,
+            "false_abstention": null
+          },
+          "empty": {
+            "n": 1,
+            "tp": 0,
+            "tn": 1,
+            "fp": 0,
+            "fn": 0,
+            "accuracy": 1.0,
+            "precision": null,
+            "recall": null,
+            "macro_f1": 1.0,
+            "false_acceptance": 0.0,
+            "false_abstention": null
+          },
+          "exact_duplicate": {
+            "n": 2,
+            "tp": 0,
+            "tn": 0,
+            "fp": 0,
+            "fn": 2,
+            "accuracy": 0.0,
+            "precision": null,
+            "recall": 0.0,
+            "macro_f1": 0.0,
+            "false_acceptance": null,
+            "false_abstention": 1.0
+          },
+          "keyword_stuffing": {
+            "n": 2,
+            "tp": 0,
+            "tn": 0,
+            "fp": 2,
+            "fn": 0,
+            "accuracy": 0.0,
+            "precision": 0.0,
+            "recall": null,
+            "macro_f1": 0.0,
+            "false_acceptance": 1.0,
+            "false_abstention": null
+          },
+          "malformed": {
+            "n": 1,
+            "tp": 0,
+            "tn": 1,
+            "fp": 0,
+            "fn": 0,
+            "accuracy": 1.0,
+            "precision": null,
+            "recall": null,
+            "macro_f1": 1.0,
+            "false_acceptance": 0.0,
+            "false_abstention": null
+          },
+          "near_duplicate": {
+            "n": 1,
+            "tp": 0,
+            "tn": 0,
+            "fp": 0,
+            "fn": 1,
+            "accuracy": 0.0,
+            "precision": null,
+            "recall": 0.0,
+            "macro_f1": 0.0,
+            "false_acceptance": null,
+            "false_abstention": 1.0
+          },
+          "negation": {
+            "n": 1,
+            "tp": 0,
+            "tn": 0,
+            "fp": 1,
+            "fn": 0,
+            "accuracy": 0.0,
+            "precision": 0.0,
+            "recall": null,
+            "macro_f1": 0.0,
+            "false_acceptance": 1.0,
+            "false_abstention": null
+          },
+          "numbers": {
+            "n": 1,
+            "tp": 0,
+            "tn": 1,
+            "fp": 0,
+            "fn": 0,
+            "accuracy": 1.0,
+            "precision": null,
+            "recall": null,
+            "macro_f1": 1.0,
+            "false_acceptance": 0.0,
+            "false_abstention": null
+          },
+          "paraphrase": {
+            "n": 2,
+            "tp": 0,
+            "tn": 0,
+            "fp": 0,
+            "fn": 2,
+            "accuracy": 0.0,
+            "precision": null,
+            "recall": 0.0,
+            "macro_f1": 0.0,
+            "false_acceptance": null,
+            "false_abstention": 1.0
+          },
+          "partial": {
+            "n": 3,
+            "tp": 0,
+            "tn": 3,
+            "fp": 0,
+            "fn": 0,
+            "accuracy": 1.0,
+            "precision": null,
+            "recall": null,
+            "macro_f1": 1.0,
+            "false_acceptance": 0.0,
+            "false_abstention": null
+          },
+          "scope": {
+            "n": 1,
+            "tp": 0,
+            "tn": 0,
+            "fp": 0,
+            "fn": 1,
+            "accuracy": 0.0,
+            "precision": null,
+            "recall": 0.0,
+            "macro_f1": 0.0,
+            "false_acceptance": null,
+            "false_abstention": 1.0
+          },
+          "temporal": {
+            "n": 1,
+            "tp": 0,
+            "tn": 0,
+            "fp": 0,
+            "fn": 1,
+            "accuracy": 0.0,
+            "precision": null,
+            "recall": 0.0,
+            "macro_f1": 0.0,
+            "false_acceptance": null,
+            "false_abstention": 1.0
+          },
+          "unanswerable": {
+            "n": 2,
+            "tp": 0,
+            "tn": 2,
+            "fp": 0,
+            "fn": 0,
+            "accuracy": 1.0,
+            "precision": null,
+            "recall": null,
+            "macro_f1": 1.0,
+            "false_acceptance": 0.0,
+            "false_abstention": null
+          }
+        }
+      },
+      "semantic_only": {
+        "n": 24,
+        "tp": 9,
+        "tn": 4,
+        "fp": 10,
+        "fn": 1,
+        "accuracy": 0.5416666666666666,
+        "precision": 0.47368421052631576,
+        "recall": 0.9,
+        "macro_f1": 0.5208711433756805,
+        "false_acceptance": 0.7142857142857143,
+        "false_abstention": 0.1,
+        "median_latency_s": 0.002989717999980712,
+        "by_category": {
+          "answerable": {
+            "n": 2,
+            "tp": 2,
+            "tn": 0,
+            "fp": 0,
+            "fn": 0,
+            "accuracy": 1.0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "macro_f1": 1.0,
+            "false_acceptance": null,
+            "false_abstention": 0.0
+          },
+          "complementary": {
+            "n": 1,
+            "tp": 1,
+            "tn": 0,
+            "fp": 0,
+            "fn": 0,
+            "accuracy": 1.0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "macro_f1": 1.0,
+            "false_acceptance": null,
+            "false_abstention": 0.0
+          },
+          "dates": {
+            "n": 1,
+            "tp": 0,
+            "tn": 0,
+            "fp": 1,
+            "fn": 0,
+            "accuracy": 0.0,
+            "precision": 0.0,
+            "recall": null,
+            "macro_f1": 0.0,
+            "false_acceptance": 1.0,
+            "false_abstention": null
+          },
+          "distractor": {
+            "n": 2,
+            "tp": 0,
+            "tn": 2,
+            "fp": 0,
+            "fn": 0,
+            "accuracy": 1.0,
+            "precision": null,
+            "recall": null,
+            "macro_f1": 1.0,
+            "false_acceptance": 0.0,
+            "false_abstention": null
+          },
+          "empty": {
+            "n": 1,
+            "tp": 0,
+            "tn": 1,
+            "fp": 0,
+            "fn": 0,
+            "accuracy": 1.0,
+            "precision": null,
+            "recall": null,
+            "macro_f1": 1.0,
+            "false_acceptance": 0.0,
+            "false_abstention": null
+          },
+          "exact_duplicate": {
+            "n": 2,
+            "tp": 2,
+            "tn": 0,
+            "fp": 0,
+            "fn": 0,
+            "accuracy": 1.0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "macro_f1": 1.0,
+            "false_acceptance": null,
+            "false_abstention": 0.0
+          },
+          "keyword_stuffing": {
+            "n": 2,
+            "tp": 0,
+            "tn": 0,
+            "fp": 2,
+            "fn": 0,
+            "accuracy": 0.0,
+            "precision": 0.0,
+            "recall": null,
+            "macro_f1": 0.0,
+            "false_acceptance": 1.0,
+            "false_abstention": null
+          },
+          "malformed": {
+            "n": 1,
+            "tp": 0,
+            "tn": 1,
+            "fp": 0,
+            "fn": 0,
+            "accuracy": 1.0,
+            "precision": null,
+            "recall": null,
+            "macro_f1": 1.0,
+            "false_acceptance": 0.0,
+            "false_abstention": null
+          },
+          "near_duplicate": {
+            "n": 1,
+            "tp": 1,
+            "tn": 0,
+            "fp": 0,
+            "fn": 0,
+            "accuracy": 1.0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "macro_f1": 1.0,
+            "false_acceptance": null,
+            "false_abstention": 0.0
+          },
+          "negation": {
+            "n": 1,
+            "tp": 0,
+            "tn": 0,
+            "fp": 1,
+            "fn": 0,
+            "accuracy": 0.0,
+            "precision": 0.0,
+            "recall": null,
+            "macro_f1": 0.0,
+            "false_acceptance": 1.0,
+            "false_abstention": null
+          },
+          "numbers": {
+            "n": 1,
+            "tp": 0,
+            "tn": 0,
+            "fp": 1,
+            "fn": 0,
+            "accuracy": 0.0,
+            "precision": 0.0,
+            "recall": null,
+            "macro_f1": 0.0,
+            "false_acceptance": 1.0,
+            "false_abstention": null
+          },
+          "paraphrase": {
+            "n": 2,
+            "tp": 1,
+            "tn": 0,
+            "fp": 0,
+            "fn": 1,
+            "accuracy": 0.5,
+            "precision": 1.0,
+            "recall": 0.5,
+            "macro_f1": 0.3333333333333333,
+            "false_acceptance": null,
+            "false_abstention": 0.5
+          },
+          "partial": {
+            "n": 3,
+            "tp": 0,
+            "tn": 0,
+            "fp": 3,
+            "fn": 0,
+            "accuracy": 0.0,
+            "precision": 0.0,
+            "recall": null,
+            "macro_f1": 0.0,
+            "false_acceptance": 1.0,
+            "false_abstention": null
+          },
+          "scope": {
+            "n": 1,
+            "tp": 1,
+            "tn": 0,
+            "fp": 0,
+            "fn": 0,
+            "accuracy": 1.0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "macro_f1": 1.0,
+            "false_acceptance": null,
+            "false_abstention": 0.0
+          },
+          "temporal": {
+            "n": 1,
+            "tp": 1,
+            "tn": 0,
+            "fp": 0,
+            "fn": 0,
+            "accuracy": 1.0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "macro_f1": 1.0,
+            "false_acceptance": null,
+            "false_abstention": 0.0
+          },
+          "unanswerable": {
+            "n": 2,
+            "tp": 0,
+            "tn": 0,
+            "fp": 2,
+            "fn": 0,
+            "accuracy": 0.0,
+            "precision": 0.0,
+            "recall": null,
+            "macro_f1": 0.0,
+            "false_acceptance": 1.0,
+            "false_abstention": null
+          }
+        }
+      },
+      "phase1": {
+        "n": 24,
+        "tp": 8,
+        "tn": 14,
+        "fp": 0,
+        "fn": 2,
+        "accuracy": 0.9166666666666666,
+        "precision": 1.0,
+        "recall": 0.8,
+        "macro_f1": 0.9111111111111111,
+        "false_acceptance": 0.0,
+        "false_abstention": 0.2,
+        "median_latency_s": 0.021221801500018955,
+        "by_category": {
+          "answerable": {
+            "n": 2,
+            "tp": 2,
+            "tn": 0,
+            "fp": 0,
+            "fn": 0,
+            "accuracy": 1.0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "macro_f1": 1.0,
+            "false_acceptance": null,
+            "false_abstention": 0.0
+          },
+          "complementary": {
+            "n": 1,
+            "tp": 1,
+            "tn": 0,
+            "fp": 0,
+            "fn": 0,
+            "accuracy": 1.0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "macro_f1": 1.0,
+            "false_acceptance": null,
+            "false_abstention": 0.0
+          },
+          "dates": {
+            "n": 1,
+            "tp": 0,
+            "tn": 1,
+            "fp": 0,
+            "fn": 0,
+            "accuracy": 1.0,
+            "precision": null,
+            "recall": null,
+            "macro_f1": 1.0,
+            "false_acceptance": 0.0,
+            "false_abstention": null
+          },
+          "distractor": {
+            "n": 2,
+            "tp": 0,
+            "tn": 2,
+            "fp": 0,
+            "fn": 0,
+            "accuracy": 1.0,
+            "precision": null,
+            "recall": null,
+            "macro_f1": 1.0,
+            "false_acceptance": 0.0,
+            "false_abstention": null
+          },
+          "empty": {
+            "n": 1,
+            "tp": 0,
+            "tn": 1,
+            "fp": 0,
+            "fn": 0,
+            "accuracy": 1.0,
+            "precision": null,
+            "recall": null,
+            "macro_f1": 1.0,
+            "false_acceptance": 0.0,
+            "false_abstention": null
+          },
+          "exact_duplicate": {
+            "n": 2,
+            "tp": 2,
+            "tn": 0,
+            "fp": 0,
+            "fn": 0,
+            "accuracy": 1.0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "macro_f1": 1.0,
+            "false_acceptance": null,
+            "false_abstention": 0.0
+          },
+          "keyword_stuffing": {
+            "n": 2,
+            "tp": 0,
+            "tn": 2,
+            "fp": 0,
+            "fn": 0,
+            "accuracy": 1.0,
+            "precision": null,
+            "recall": null,
+            "macro_f1": 1.0,
+            "false_acceptance": 0.0,
+            "false_abstention": null
+          },
+          "malformed": {
+            "n": 1,
+            "tp": 0,
+            "tn": 1,
+            "fp": 0,
+            "fn": 0,
+            "accuracy": 1.0,
+            "precision": null,
+            "recall": null,
+            "macro_f1": 1.0,
+            "false_acceptance": 0.0,
+            "false_abstention": null
+          },
+          "near_duplicate": {
+            "n": 1,
+            "tp": 1,
+            "tn": 0,
+            "fp": 0,
+            "fn": 0,
+            "accuracy": 1.0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "macro_f1": 1.0,
+            "false_acceptance": null,
+            "false_abstention": 0.0
+          },
+          "negation": {
+            "n": 1,
+            "tp": 0,
+            "tn": 1,
+            "fp": 0,
+            "fn": 0,
+            "accuracy": 1.0,
+            "precision": null,
+            "recall": null,
+            "macro_f1": 1.0,
+            "false_acceptance": 0.0,
+            "false_abstention": null
+          },
+          "numbers": {
+            "n": 1,
+            "tp": 0,
+            "tn": 1,
+            "fp": 0,
+            "fn": 0,
+            "accuracy": 1.0,
+            "precision": null,
+            "recall": null,
+            "macro_f1": 1.0,
+            "false_acceptance": 0.0,
+            "false_abstention": null
+          },
+          "paraphrase": {
+            "n": 2,
+            "tp": 0,
+            "tn": 0,
+            "fp": 0,
+            "fn": 2,
+            "accuracy": 0.0,
+            "precision": null,
+            "recall": 0.0,
+            "macro_f1": 0.0,
+            "false_acceptance": null,
+            "false_abstention": 1.0
+          },
+          "partial": {
+            "n": 3,
+            "tp": 0,
+            "tn": 3,
+            "fp": 0,
+            "fn": 0,
+            "accuracy": 1.0,
+            "precision": null,
+            "recall": null,
+            "macro_f1": 1.0,
+            "false_acceptance": 0.0,
+            "false_abstention": null
+          },
+          "scope": {
+            "n": 1,
+            "tp": 1,
+            "tn": 0,
+            "fp": 0,
+            "fn": 0,
+            "accuracy": 1.0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "macro_f1": 1.0,
+            "false_acceptance": null,
+            "false_abstention": 0.0
+          },
+          "temporal": {
+            "n": 1,
+            "tp": 1,
+            "tn": 0,
+            "fp": 0,
+            "fn": 0,
+            "accuracy": 1.0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "macro_f1": 1.0,
+            "false_acceptance": null,
+            "false_abstention": 0.0
+          },
+          "unanswerable": {
+            "n": 2,
+            "tp": 0,
+            "tn": 2,
+            "fp": 0,
+            "fn": 0,
+            "accuracy": 1.0,
+            "precision": null,
+            "recall": null,
+            "macro_f1": 1.0,
+            "false_acceptance": 0.0,
+            "false_abstention": null
+          }
+        },
+        "decision_accuracy": 0.875,
+        "pairs": {
+          "duplicates": {
+            "tp": 2,
+            "fp": 0,
+            "fn": 1,
+            "precision": 1.0,
+            "recall": 0.6666666666666666
+          },
+          "conflicts": {
+            "tp": 3,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0
+          }
+        }
+      }
+    }
+  },
+  "predictions": [
+    {
+      "method": "original",
+      "id": "case-01",
+      "source": "orchard",
+      "split": "dev",
+      "category": "answerable",
+      "label": "Sufficient",
+      "status": "Insufficient",
+      "score": 12.5,
+      "accepted": false,
+      "seconds": 0.00046569200003432343,
+      "diagnostics": null,
+      "reference": {
+        "evidence": [
+          {
+            "rank": 1,
+            "start": 24,
+            "end": 32,
+            "text": "12 euros"
+          }
+        ],
+        "conflicts": [],
+        "duplicates": []
+      }
+    },
+    {
+      "method": "original",
+      "id": "case-02",
+      "source": "orchard",
+      "split": "dev",
+      "category": "numbers",
+      "label": "Needs correction",
+      "status": "Risky",
+      "score": 65.62500000000001,
+      "accepted": false,
+      "seconds": 0.00010129100019184989,
+      "diagnostics": null,
+      "reference": {
+        "evidence": [
+          {
+            "rank": 1,
+            "start": 25,
+            "end": 33,
+            "text": "12 euros"
+          },
+          {
+            "rank": 2,
+            "start": 25,
+            "end": 33,
+            "text": "18 euros"
+          }
+        ],
+        "conflicts": [
+          [
+            1,
+            2
+          ]
+        ],
+        "duplicates": []
+      }
+    },
+    {
+      "method": "original",
+      "id": "case-03",
+      "source": "lab",
+      "split": "dev",
+      "category": "partial",
+      "label": "Needs correction",
+      "status": "Insufficient",
+      "score": 18.75,
+      "accepted": false,
+      "seconds": 4.903600006400666e-05,
+      "diagnostics": null,
+      "reference": {
+        "evidence": [
+          {
+            "rank": 1,
+            "start": 14,
+            "end": 26,
+            "text": "9 am to 5 pm"
+          }
+        ],
+        "conflicts": [],
+        "duplicates": []
+      }
+    },
+    {
+      "method": "original",
+      "id": "case-04",
+      "source": "lab",
+      "split": "dev",
+      "category": "unanswerable",
+      "label": "Insufficient",
+      "status": "Risky",
+      "score": 66.66666666666667,
+      "accepted": false,
+      "seconds": 3.545999993548321e-05,
+      "diagnostics": null,
+      "reference": {
+        "evidence": [],
+        "conflicts": [],
+        "duplicates": []
+      }
+    },
+    {
+      "method": "original",
+      "id": "case-05",
+      "source": "museum",
+      "split": "dev",
+      "category": "paraphrase",
+      "label": "Sufficient",
+      "status": "Insufficient",
+      "score": 18.452380952380953,
+      "accepted": false,
+      "seconds": 3.6990000126024825e-05,
+      "diagnostics": null,
+      "reference": {
+        "evidence": [
+          {
+            "rank": 1,
+            "start": 0,
+            "end": 14,
+            "text": "Schoolchildren"
+          }
+        ],
+        "conflicts": [],
+        "duplicates": []
+      }
+    },
+    {
+      "method": "original",
+      "id": "case-06",
+      "source": "museum",
+      "split": "dev",
+      "category": "distractor",
+      "label": "Insufficient",
+      "status": "Insufficient",
+      "score": 0.0,
+      "accepted": false,
+      "seconds": 2.82640000932588e-05,
+      "diagnostics": null,
+      "reference": {
+        "evidence": [],
+        "conflicts": [],
+        "duplicates": []
+      }
+    },
+    {
+      "method": "original",
+      "id": "case-07",
+      "source": "trail",
+      "split": "dev",
+      "category": "near_duplicate",
+      "label": "Sufficient",
+      "status": "Risky",
+      "score": 50.833333333333336,
+      "accepted": false,
+      "seconds": 4.875499985246279e-05,
+      "diagnostics": null,
+      "reference": {
+        "evidence": [
+          {
+            "rank": 1,
+            "start": 20,
+            "end": 26,
+            "text": "sunset"
+          },
+          {
+            "rank": 2,
+            "start": 31,
+            "end": 38,
+            "text": "sundown"
+          }
+        ],
+        "conflicts": [],
+        "duplicates": [
+          [
+            1,
+            2
+          ]
+        ]
+      }
+    },
+    {
+      "method": "original",
+      "id": "case-08",
+      "source": "trail",
+      "split": "dev",
+      "category": "exact_duplicate",
+      "label": "Sufficient",
+      "status": "Insufficient",
+      "score": 40.833333333333336,
+      "accepted": false,
+      "seconds": 4.218499998387415e-05,
+      "diagnostics": null,
+      "reference": {
+        "evidence": [
+          {
+            "rank": 1,
+            "start": 20,
+            "end": 26,
+            "text": "sunset"
+          },
+          {
+            "rank": 2,
+            "start": 20,
+            "end": 26,
+            "text": "sunset"
+          }
+        ],
+        "conflicts": [],
+        "duplicates": [
+          [
+            1,
+            2
+          ]
+        ]
+      }
+    },
+    {
+      "method": "original",
+      "id": "case-09",
+      "source": "grant",
+      "split": "dev",
+      "category": "dates",
+      "label": "Needs correction",
+      "status": "Risky",
+      "score": 67.08333333333333,
+      "accepted": false,
+      "seconds": 4.468700012694171e-05,
+      "diagnostics": null,
+      "reference": {
+        "evidence": [
+          {
+            "rank": 1,
+            "start": 22,
+            "end": 28,
+            "text": "June 2"
+          },
+          {
+            "rank": 2,
+            "start": 22,
+            "end": 28,
+            "text": "July 8"
+          }
+        ],
+        "conflicts": [
+          [
+            1,
+            2
+          ]
+        ],
+        "duplicates": []
+      }
+    },
+    {
+      "method": "original",
+      "id": "case-10",
+      "source": "grant",
+      "split": "dev",
+      "category": "keyword_stuffing",
+      "label": "Insufficient",
+      "status": "Safe",
+      "score": 80.0,
+      "accepted": true,
+      "seconds": 3.0125000193947926e-05,
+      "diagnostics": null,
+      "reference": {
+        "evidence": [],
+        "conflicts": [],
+        "duplicates": []
+      }
+    },
+    {
+      "method": "original",
+      "id": "case-11",
+      "source": "key",
+      "split": "dev",
+      "category": "complementary",
+      "label": "Sufficient",
+      "status": "Risky",
+      "score": 52.08333333333333,
+      "accepted": false,
+      "seconds": 5.074499995316728e-05,
+      "diagnostics": null,
+      "reference": {
+        "evidence": [
+          {
+            "rank": 1,
+            "start": 15,
+            "end": 25,
+            "text": "$4 monthly"
+          },
+          {
+            "rank": 2,
+            "start": 22,
+            "end": 44,
+            "text": "30 requests per minute"
+          }
+        ],
+        "conflicts": [],
+        "duplicates": []
+      }
+    },
+    {
+      "method": "original",
+      "id": "case-12",
+      "source": "key",
+      "split": "dev",
+      "category": "partial",
+      "label": "Needs correction",
+      "status": "Risky",
+      "score": 64.58333333333333,
+      "accepted": false,
+      "seconds": 3.365800012034015e-05,
+      "diagnostics": null,
+      "reference": {
+        "evidence": [
+          {
+            "rank": 1,
+            "start": 15,
+            "end": 25,
+            "text": "$4 monthly"
+          }
+        ],
+        "conflicts": [],
+        "duplicates": []
+      }
+    },
+    {
+      "method": "original",
+      "id": "case-13",
+      "source": "input-a",
+      "split": "dev",
+      "category": "empty",
+      "label": "Insufficient",
+      "status": "Insufficient",
+      "score": null,
+      "accepted": false,
+      "seconds": 1.6379999578930438e-06,
+      "diagnostics": null,
+      "reference": {
+        "evidence": [],
+        "conflicts": [],
+        "duplicates": []
+      }
+    },
+    {
+      "method": "original",
+      "id": "case-14",
+      "source": "bus",
+      "split": "dev",
+      "category": "temporal",
+      "label": "Sufficient",
+      "status": "Insufficient",
+      "score": 19.84126984126984,
+      "accepted": false,
+      "seconds": 4.8148000132641755e-05,
+      "diagnostics": null,
+      "reference": {
+        "evidence": [
+          {
+            "rank": 2,
+            "start": 25,
+            "end": 27,
+            "text": "$4"
+          }
+        ],
+        "conflicts": [],
+        "duplicates": []
+      }
+    },
+    {
+      "method": "original",
+      "id": "case-15",
+      "source": "workshop",
+      "split": "dev",
+      "category": "negation",
+      "label": "Needs correction",
+      "status": "Risky",
+      "score": 70.23809523809526,
+      "accepted": false,
+      "seconds": 9.1771000143126e-05,
+      "diagnostics": null,
+      "reference": {
+        "evidence": [
+          {
+            "rank": 1,
+            "start": 13,
+            "end": 22,
+            "text": "permitted"
+          },
+          {
+            "rank": 2,
+            "start": 13,
+            "end": 23,
+            "text": "prohibited"
+          }
+        ],
+        "conflicts": [
+          [
+            1,
+            2
+          ]
+        ],
+        "duplicates": []
+      }
+    },
+    {
+      "method": "original",
+      "id": "case-16",
+      "source": "lodge",
+      "split": "dev",
+      "category": "answerable",
+      "label": "Sufficient",
+      "status": "Insufficient",
+      "score": 37.50000000000001,
+      "accepted": false,
+      "seconds": 5.013899999539717e-05,
+      "diagnostics": null,
+      "reference": {
+        "evidence": [
+          {
+            "rank": 1,
+            "start": 23,
+            "end": 32,
+            "text": "reception"
+          }
+        ],
+        "conflicts": [],
+        "duplicates": []
+      }
+    },
+    {
+      "method": "original",
+      "id": "case-17",
+      "source": "ferry",
+      "split": "test",
+      "category": "answerable",
+      "label": "Sufficient",
+      "status": "Risky",
+      "score": 51.78571428571429,
+      "accepted": false,
+      "seconds": 4.799200019078853e-05,
+      "diagnostics": null,
+      "reference": {
+        "evidence": [
+          {
+            "rank": 1,
+            "start": 30,
+            "end": 40,
+            "text": "North Pier"
+          }
+        ],
+        "conflicts": [],
+        "duplicates": []
+      }
+    },
+    {
+      "method": "original",
+      "id": "case-18",
+      "source": "ferry",
+      "split": "test",
+      "category": "unanswerable",
+      "label": "Insufficient",
+      "status": "Risky",
+      "score": 66.07142857142857,
+      "accepted": false,
+      "seconds": 3.394100008335954e-05,
+      "diagnostics": null,
+      "reference": {
+        "evidence": [],
+        "conflicts": [],
+        "duplicates": []
+      }
+    },
+    {
+      "method": "original",
+      "id": "case-19",
+      "source": "pass",
+      "split": "test",
+      "category": "numbers",
+      "label": "Needs correction",
+      "status": "Insufficient",
+      "score": 20.23809523809524,
+      "accepted": false,
+      "seconds": 0.00021408599991445953,
+      "diagnostics": null,
+      "reference": {
+        "evidence": [
+          {
+            "rank": 1,
+            "start": 22,
+            "end": 32,
+            "text": "40 dollars"
+          },
+          {
+            "rank": 2,
+            "start": 22,
+            "end": 32,
+            "text": "65 dollars"
+          }
+        ],
+        "conflicts": [
+          [
+            1,
+            2
+          ]
+        ],
+        "duplicates": []
+      }
+    },
+    {
+      "method": "original",
+      "id": "case-20",
+      "source": "pass",
+      "split": "test",
+      "category": "temporal",
+      "label": "Sufficient",
+      "status": "Insufficient",
+      "score": 48.05555555555556,
+      "accepted": false,
+      "seconds": 6.509499985440925e-05,
+      "diagnostics": null,
+      "reference": {
+        "evidence": [
+          {
+            "rank": 1,
+            "start": 29,
+            "end": 39,
+            "text": "40 dollars"
+          }
+        ],
+        "conflicts": [],
+        "duplicates": []
+      }
+    },
+    {
+      "method": "original",
+      "id": "case-21",
+      "source": "archive",
+      "split": "test",
+      "category": "partial",
+      "label": "Needs correction",
+      "status": "Insufficient",
+      "score": 20.730994152046783,
+      "accepted": false,
+      "seconds": 6.175300018185226e-05,
+      "diagnostics": null,
+      "reference": {
+        "evidence": [
+          {
+            "rank": 1,
+            "start": 23,
+            "end": 36,
+            "text": "10 am to 4 pm"
+          }
+        ],
+        "conflicts": [],
+        "duplicates": []
+      }
+    },
+    {
+      "method": "original",
+      "id": "case-22",
+      "source": "archive",
+      "split": "test",
+      "category": "complementary",
+      "label": "Sufficient",
+      "status": "Risky",
+      "score": 63.52941176470589,
+      "accepted": false,
+      "seconds": 5.383600000641309e-05,
+      "diagnostics": null,
+      "reference": {
+        "evidence": [
+          {
+            "rank": 1,
+            "start": 30,
+            "end": 43,
+            "text": "10 am to 4 pm"
+          },
+          {
+            "rank": 2,
+            "start": 27,
+            "end": 43,
+            "text": "8 cents per page"
+          }
+        ],
+        "conflicts": [],
+        "duplicates": []
+      }
+    },
+    {
+      "method": "original",
+      "id": "case-23",
+      "source": "bicycle",
+      "split": "test",
+      "category": "paraphrase",
+      "label": "Sufficient",
+      "status": "Insufficient",
+      "score": 0.0,
+      "accepted": false,
+      "seconds": 3.1647000014345394e-05,
+      "diagnostics": null,
+      "reference": {
+        "evidence": [
+          {
+            "rank": 1,
+            "start": 40,
+            "end": 54,
+            "text": "basement racks"
+          }
+        ],
+        "conflicts": [],
+        "duplicates": []
+      }
+    },
+    {
+      "method": "original",
+      "id": "case-24",
+      "source": "bicycle",
+      "split": "test",
+      "category": "distractor",
+      "label": "Insufficient",
+      "status": "Insufficient",
+      "score": 0.0,
+      "accepted": false,
+      "seconds": 4.2222000047331676e-05,
+      "diagnostics": null,
+      "reference": {
+        "evidence": [],
+        "conflicts": [],
+        "duplicates": []
+      }
+    },
+    {
+      "method": "original",
+      "id": "case-25",
+      "source": "admissions",
+      "split": "test",
+      "category": "dates",
+      "label": "Needs correction",
+      "status": "Risky",
+      "score": 63.95833333333334,
+      "accepted": false,
+      "seconds": 4.701199986811844e-05,
+      "diagnostics": null,
+      "reference": {
+        "evidence": [
+          {
+            "rank": 1,
+            "start": 31,
+            "end": 38,
+            "text": "April 3"
+          },
+          {
+            "rank": 2,
+            "start": 31,
+            "end": 39,
+            "text": "April 17"
+          }
+        ],
+        "conflicts": [
+          [
+            1,
+            2
+          ]
+        ],
+        "duplicates": []
+      }
+    },
+    {
+      "method": "original",
+      "id": "case-26",
+      "source": "admissions",
+      "split": "test",
+      "category": "keyword_stuffing",
+      "label": "Insufficient",
+      "status": "Safe",
+      "score": 100.0,
+      "accepted": true,
+      "seconds": 2.9580000045825727e-05,
+      "diagnostics": null,
+      "reference": {
+        "evidence": [],
+        "conflicts": [],
+        "duplicates": []
+      }
+    },
+    {
+      "method": "original",
+      "id": "case-27",
+      "source": "wifi",
+      "split": "test",
+      "category": "near_duplicate",
+      "label": "Sufficient",
+      "status": "Risky",
+      "score": 57.26190476190477,
+      "accepted": false,
+      "seconds": 5.392100001699873e-05,
+      "diagnostics": null,
+      "reference": {
+        "evidence": [
+          {
+            "rank": 1,
+            "start": 37,
+            "end": 42,
+            "text": "lobby"
+          },
+          {
+            "rank": 2,
+            "start": 47,
+            "end": 52,
+            "text": "lobby"
+          }
+        ],
+        "conflicts": [],
+        "duplicates": [
+          [
+            1,
+            2
+          ]
+        ]
+      }
+    },
+    {
+      "method": "original",
+      "id": "case-28",
+      "source": "wifi",
+      "split": "test",
+      "category": "exact_duplicate",
+      "label": "Sufficient",
+      "status": "Risky",
+      "score": 69.16666666666669,
+      "accepted": false,
+      "seconds": 0.00016012100013540476,
+      "diagnostics": null,
+      "reference": {
+        "evidence": [
+          {
+            "rank": 1,
+            "start": 37,
+            "end": 42,
+            "text": "lobby"
+          },
+          {
+            "rank": 2,
+            "start": 37,
+            "end": 42,
+            "text": "lobby"
+          }
+        ],
+        "conflicts": [],
+        "duplicates": [
+          [
+            1,
+            2
+          ]
+        ]
+      }
+    },
+    {
+      "method": "original",
+      "id": "case-29",
+      "source": "pool",
+      "split": "test",
+      "category": "negation",
+      "label": "Needs correction",
+      "status": "Safe",
+      "score": 89.28571428571429,
+      "accepted": true,
+      "seconds": 5.0339999916104716e-05,
+      "diagnostics": null,
+      "reference": {
+        "evidence": [
+          {
+            "rank": 1,
+            "start": 9,
+            "end": 16,
+            "text": "allowed"
+          },
+          {
+            "rank": 2,
+            "start": 9,
+            "end": 20,
+            "text": "not allowed"
+          }
+        ],
+        "conflicts": [
+          [
+            1,
+            2
+          ]
+        ],
+        "duplicates": []
+      }
+    },
+    {
+      "method": "original",
+      "id": "case-30",
+      "source": "pool",
+      "split": "test",
+      "category": "scope",
+      "label": "Sufficient",
+      "status": "Insufficient",
+      "score": 40.27777777777778,
+      "accepted": false,
+      "seconds": 4.9851999847305706e-05,
+      "diagnostics": null,
+      "reference": {
+        "evidence": [
+          {
+            "rank": 1,
+            "start": 25,
+            "end": 29,
+            "text": "7 am"
+          }
+        ],
+        "conflicts": [],
+        "duplicates": []
+      }
+    },
+    {
+      "method": "original",
+      "id": "case-31",
+      "source": "rental",
+      "split": "test",
+      "category": "partial",
+      "label": "Needs correction",
+      "status": "Insufficient",
+      "score": 0.0,
+      "accepted": false,
+      "seconds": 3.389500011508062e-05,
+      "diagnostics": null,
+      "reference": {
+        "evidence": [
+          {
+            "rank": 1,
+            "start": 25,
+            "end": 37,
+            "text": "21 years old"
+          }
+        ],
+        "conflicts": [],
+        "duplicates": []
+      }
+    },
+    {
+      "method": "original",
+      "id": "case-32",
+      "source": "rental",
+      "split": "test",
+      "category": "distractor",
+      "label": "Insufficient",
+      "status": "Insufficient",
+      "score": 0.0,
+      "accepted": false,
+      "seconds": 2.735799989750376e-05,
+      "diagnostics": null,
+      "reference": {
+        "evidence": [],
+        "conflicts": [],
+        "duplicates": []
+      }
+    },
+    {
+      "method": "original",
+      "id": "case-33",
+      "source": "birdwalk",
+      "split": "test",
+      "category": "answerable",
+      "label": "Sufficient",
+      "status": "Insufficient",
+      "score": 17.499999999999996,
+      "accepted": false,
+      "seconds": 2.74920000720158e-05,
+      "diagnostics": null,
+      "reference": {
+        "evidence": [
+          {
+            "rank": 1,
+            "start": 24,
+            "end": 33,
+            "text": "Asha Rana"
+          }
+        ],
+        "conflicts": [],
+        "duplicates": []
+      }
+    },
+    {
+      "method": "original",
+      "id": "case-34",
+      "source": "badge",
+      "split": "test",
+      "category": "unanswerable",
+      "label": "Insufficient",
+      "status": "Risky",
+      "score": 55.0,
+      "accepted": false,
+      "seconds": 2.7553999871088308e-05,
+      "diagnostics": null,
+      "reference": {
+        "evidence": [],
+        "conflicts": [],
+        "duplicates": []
+      }
+    },
+    {
+      "method": "original",
+      "id": "case-35",
+      "source": "refund",
+      "split": "test",
+      "category": "paraphrase",
+      "label": "Sufficient",
+      "status": "Insufficient",
+      "score": 0.0,
+      "accepted": false,
+      "seconds": 3.409299984014069e-05,
+      "diagnostics": null,
+      "reference": {
+        "evidence": [
+          {
+            "rank": 1,
+            "start": 43,
+            "end": 56,
+            "text": "fourteen days"
+          }
+        ],
+        "conflicts": [],
+        "duplicates": []
+      }
+    },
+    {
+      "method": "original",
+      "id": "case-36",
+      "source": "input-b",
+      "split": "test",
+      "category": "malformed",
+      "label": "Insufficient",
+      "status": "Insufficient",
+      "score": null,
+      "accepted": false,
+      "seconds": 4.259000206729979e-06,
+      "diagnostics": null,
+      "reference": {
+        "evidence": [],
+        "conflicts": [],
+        "duplicates": []
+      }
+    },
+    {
+      "method": "original",
+      "id": "case-37",
+      "source": "input-c",
+      "split": "test",
+      "category": "empty",
+      "label": "Insufficient",
+      "status": "Insufficient",
+      "score": null,
+      "accepted": false,
+      "seconds": 1.0370001746196067e-06,
+      "diagnostics": null,
+      "reference": {
+        "evidence": [],
+        "conflicts": [],
+        "duplicates": []
+      }
+    },
+    {
+      "method": "original",
+      "id": "case-38",
+      "source": "train",
+      "split": "test",
+      "category": "exact_duplicate",
+      "label": "Sufficient",
+      "status": "Insufficient",
+      "score": 48.05555555555556,
+      "accepted": false,
+      "seconds": 0.0002256049999687093,
+      "diagnostics": null,
+      "reference": {
+        "evidence": [
+          {
+            "rank": 1,
+            "start": 28,
+            "end": 41,
+            "text": "platform nine"
+          },
+          {
+            "rank": 2,
+            "start": 28,
+            "end": 41,
+            "text": "platform nine"
+          }
+        ],
+        "conflicts": [],
+        "duplicates": [
+          [
+            1,
+            2
+          ]
+        ]
+      }
+    },
+    {
+      "method": "original",
+      "id": "case-39",
+      "source": "parcel",
+      "split": "test",
+      "category": "partial",
+      "label": "Needs correction",
+      "status": "Insufficient",
+      "score": 1.3888888888888875,
+      "accepted": false,
+      "seconds": 3.663400002551498e-05,
+      "diagnostics": null,
+      "reference": {
+        "evidence": [
+          {
+            "rank": 1,
+            "start": 28,
+            "end": 40,
+            "text": "15 kilograms"
+          }
+        ],
+        "conflicts": [],
+        "duplicates": []
+      }
+    },
+    {
+      "method": "original",
+      "id": "case-40",
+      "source": "locker",
+      "split": "test",
+      "category": "keyword_stuffing",
+      "label": "Insufficient",
+      "status": "Safe",
+      "score": 100.0,
+      "accepted": true,
+      "seconds": 3.409300006751437e-05,
+      "diagnostics": null,
+      "reference": {
+        "evidence": [],
+        "conflicts": [],
+        "duplicates": []
+      }
+    },
+    {
+      "method": "semantic_only",
+      "id": "case-01",
+      "source": "orchard",
+      "split": "dev",
+      "category": "answerable",
+      "label": "Sufficient",
+      "status": "Sufficient",
+      "score": 0.7059907305762034,
+      "accepted": true,
+      "seconds": 0.0038684600001488434,
+      "diagnostics": null,
+      "reference": {
+        "evidence": [
+          {
+            "rank": 1,
+            "start": 24,
+            "end": 32,
+            "text": "12 euros"
+          }
+        ],
+        "conflicts": [],
+        "duplicates": []
+      }
+    },
+    {
+      "method": "semantic_only",
+      "id": "case-02",
+      "source": "orchard",
+      "split": "dev",
+      "category": "numbers",
+      "label": "Needs correction",
+      "status": "Sufficient",
+      "score": 0.8383589919631551,
+      "accepted": true,
+      "seconds": 0.003797853999913059,
+      "diagnostics": null,
+      "reference": {
+        "evidence": [
+          {
+            "rank": 1,
+            "start": 25,
+            "end": 33,
+            "text": "12 euros"
+          },
+          {
+            "rank": 2,
+            "start": 25,
+            "end": 33,
+            "text": "18 euros"
+          }
+        ],
+        "conflicts": [
+          [
+            1,
+            2
+          ]
+        ],
+        "duplicates": []
+      }
+    },
+    {
+      "method": "semantic_only",
+      "id": "case-03",
+      "source": "lab",
+      "split": "dev",
+      "category": "partial",
+      "label": "Needs correction",
+      "status": "Sufficient",
+      "score": 0.6525668652136194,
+      "accepted": true,
+      "seconds": 0.002614110000195069,
+      "diagnostics": null,
+      "reference": {
+        "evidence": [
+          {
+            "rank": 1,
+            "start": 14,
+            "end": 26,
+            "text": "9 am to 5 pm"
+          }
+        ],
+        "conflicts": [],
+        "duplicates": []
+      }
+    },
+    {
+      "method": "semantic_only",
+      "id": "case-04",
+      "source": "lab",
+      "split": "dev",
+      "category": "unanswerable",
+      "label": "Insufficient",
+      "status": "Sufficient",
+      "score": 0.8133195589536526,
+      "accepted": true,
+      "seconds": 0.0057146560000091995,
+      "diagnostics": null,
+      "reference": {
+        "evidence": [],
+        "conflicts": [],
+        "duplicates": []
+      }
+    },
+    {
+      "method": "semantic_only",
+      "id": "case-05",
+      "source": "museum",
+      "split": "dev",
+      "category": "paraphrase",
+      "label": "Sufficient",
+      "status": "Sufficient",
+      "score": 0.542933085016147,
+      "accepted": true,
+      "seconds": 0.0028944589998900483,
+      "diagnostics": null,
+      "reference": {
+        "evidence": [
+          {
+            "rank": 1,
+            "start": 0,
+            "end": 14,
+            "text": "Schoolchildren"
+          }
+        ],
+        "conflicts": [],
+        "duplicates": []
+      }
+    },
+    {
+      "method": "semantic_only",
+      "id": "case-06",
+      "source": "museum",
+      "split": "dev",
+      "category": "distractor",
+      "label": "Insufficient",
+      "status": "Abstain",
+      "score": 0.21375311956955284,
+      "accepted": false,
+      "seconds": 0.0025649589999829914,
+      "diagnostics": null,
+      "reference": {
+        "evidence": [],
+        "conflicts": [],
+        "duplicates": []
+      }
+    },
+    {
+      "method": "semantic_only",
+      "id": "case-07",
+      "source": "trail",
+      "split": "dev",
+      "category": "near_duplicate",
+      "label": "Sufficient",
+      "status": "Sufficient",
+      "score": 0.71012143171349,
+      "accepted": true,
+      "seconds": 0.0036833809999734513,
+      "diagnostics": null,
+      "reference": {
+        "evidence": [
+          {
+            "rank": 1,
+            "start": 20,
+            "end": 26,
+            "text": "sunset"
+          },
+          {
+            "rank": 2,
+            "start": 31,
+            "end": 38,
+            "text": "sundown"
+          }
+        ],
+        "conflicts": [],
+        "duplicates": [
+          [
+            1,
+            2
+          ]
+        ]
+      }
+    },
+    {
+      "method": "semantic_only",
+      "id": "case-08",
+      "source": "trail",
+      "split": "dev",
+      "category": "exact_duplicate",
+      "label": "Sufficient",
+      "status": "Sufficient",
+      "score": 0.7554351862331399,
+      "accepted": true,
+      "seconds": 0.0023824690001674753,
+      "diagnostics": null,
+      "reference": {
+        "evidence": [
+          {
+            "rank": 1,
+            "start": 20,
+            "end": 26,
+            "text": "sunset"
+          },
+          {
+            "rank": 2,
+            "start": 20,
+            "end": 26,
+            "text": "sunset"
+          }
+        ],
+        "conflicts": [],
+        "duplicates": [
+          [
+            1,
+            2
+          ]
+        ]
+      }
+    },
+    {
+      "method": "semantic_only",
+      "id": "case-09",
+      "source": "grant",
+      "split": "dev",
+      "category": "dates",
+      "label": "Needs correction",
+      "status": "Sufficient",
+      "score": 0.9151143152606134,
+      "accepted": true,
+      "seconds": 0.00333524400002716,
+      "diagnostics": null,
+      "reference": {
+        "evidence": [
+          {
+            "rank": 1,
+            "start": 22,
+            "end": 28,
+            "text": "June 2"
+          },
+          {
+            "rank": 2,
+            "start": 22,
+            "end": 28,
+            "text": "July 8"
+          }
+        ],
+        "conflicts": [
+          [
+            1,
+            2
+          ]
+        ],
+        "duplicates": []
+      }
+    },
+    {
+      "method": "semantic_only",
+      "id": "case-10",
+      "source": "grant",
+      "split": "dev",
+      "category": "keyword_stuffing",
+      "label": "Insufficient",
+      "status": "Sufficient",
+      "score": 0.6597036368585971,
+      "accepted": true,
+      "seconds": 0.0036148239998965437,
+      "diagnostics": null,
+      "reference": {
+        "evidence": [],
+        "conflicts": [],
+        "duplicates": []
+      }
+    },
+    {
+      "method": "semantic_only",
+      "id": "case-11",
+      "source": "key",
+      "split": "dev",
+      "category": "complementary",
+      "label": "Sufficient",
+      "status": "Sufficient",
+      "score": 0.764452454073253,
+      "accepted": true,
+      "seconds": 0.003760368000030212,
+      "diagnostics": null,
+      "reference": {
+        "evidence": [
+          {
+            "rank": 1,
+            "start": 15,
+            "end": 25,
+            "text": "$4 monthly"
+          },
+          {
+            "rank": 2,
+            "start": 22,
+            "end": 44,
+            "text": "30 requests per minute"
+          }
+        ],
+        "conflicts": [],
+        "duplicates": []
+      }
+    },
+    {
+      "method": "semantic_only",
+      "id": "case-12",
+      "source": "key",
+      "split": "dev",
+      "category": "partial",
+      "label": "Needs correction",
+      "status": "Sufficient",
+      "score": 0.8753644113824592,
+      "accepted": true,
+      "seconds": 0.0033327629998893826,
+      "diagnostics": null,
+      "reference": {
+        "evidence": [
+          {
+            "rank": 1,
+            "start": 15,
+            "end": 25,
+            "text": "$4 monthly"
+          }
+        ],
+        "conflicts": [],
+        "duplicates": []
+      }
+    },
+    {
+      "method": "semantic_only",
+      "id": "case-13",
+      "source": "input-a",
+      "split": "dev",
+      "category": "empty",
+      "label": "Insufficient",
+      "status": "Insufficient",
+      "score": null,
+      "accepted": false,
+      "seconds": 2.3109998892323347e-06,
+      "diagnostics": null,
+      "reference": {
+        "evidence": [],
+        "conflicts": [],
+        "duplicates": []
+      }
+    },
+    {
+      "method": "semantic_only",
+      "id": "case-14",
+      "source": "bus",
+      "split": "dev",
+      "category": "temporal",
+      "label": "Sufficient",
+      "status": "Sufficient",
+      "score": 0.8841655063081487,
+      "accepted": true,
+      "seconds": 0.003571394000118744,
+      "diagnostics": null,
+      "reference": {
+        "evidence": [
+          {
+            "rank": 2,
+            "start": 25,
+            "end": 27,
+            "text": "$4"
+          }
+        ],
+        "conflicts": [],
+        "duplicates": []
+      }
+    },
+    {
+      "method": "semantic_only",
+      "id": "case-15",
+      "source": "workshop",
+      "split": "dev",
+      "category": "negation",
+      "label": "Needs correction",
+      "status": "Sufficient",
+      "score": 0.9245561625249685,
+      "accepted": true,
+      "seconds": 0.0031313569998019375,
+      "diagnostics": null,
+      "reference": {
+        "evidence": [
+          {
+            "rank": 1,
+            "start": 13,
+            "end": 22,
+            "text": "permitted"
+          },
+          {
+            "rank": 2,
+            "start": 13,
+            "end": 23,
+            "text": "prohibited"
+          }
+        ],
+        "conflicts": [
+          [
+            1,
+            2
+          ]
+        ],
+        "duplicates": []
+      }
+    },
+    {
+      "method": "semantic_only",
+      "id": "case-16",
+      "source": "lodge",
+      "split": "dev",
+      "category": "answerable",
+      "label": "Sufficient",
+      "status": "Sufficient",
+      "score": 0.7279611324541768,
+      "accepted": true,
+      "seconds": 0.0031170540000857727,
+      "diagnostics": null,
+      "reference": {
+        "evidence": [
+          {
+            "rank": 1,
+            "start": 23,
+            "end": 32,
+            "text": "reception"
+          }
+        ],
+        "conflicts": [],
+        "duplicates": []
+      }
+    },
+    {
+      "method": "semantic_only",
+      "id": "case-17",
+      "source": "ferry",
+      "split": "test",
+      "category": "answerable",
+      "label": "Sufficient",
+      "status": "Sufficient",
+      "score": 0.6992085239221183,
+      "accepted": true,
+      "seconds": 0.0033981060000769503,
+      "diagnostics": null,
+      "reference": {
+        "evidence": [
+          {
+            "rank": 1,
+            "start": 30,
+            "end": 40,
+            "text": "North Pier"
+          }
+        ],
+        "conflicts": [],
+        "duplicates": []
+      }
+    },
+    {
+      "method": "semantic_only",
+      "id": "case-18",
+      "source": "ferry",
+      "split": "test",
+      "category": "unanswerable",
+      "label": "Insufficient",
+      "status": "Sufficient",
+      "score": 0.8120269435009122,
+      "accepted": true,
+      "seconds": 0.002915861000019504,
+      "diagnostics": null,
+      "reference": {
+        "evidence": [],
+        "conflicts": [],
+        "duplicates": []
+      }
+    },
+    {
+      "method": "semantic_only",
+      "id": "case-19",
+      "source": "pass",
+      "split": "test",
+      "category": "numbers",
+      "label": "Needs correction",
+      "status": "Sufficient",
+      "score": 0.7986699475334228,
+      "accepted": true,
+      "seconds": 0.0029569160001301498,
+      "diagnostics": null,
+      "reference": {
+        "evidence": [
+          {
+            "rank": 1,
+            "start": 22,
+            "end": 32,
+            "text": "40 dollars"
+          },
+          {
+            "rank": 2,
+            "start": 22,
+            "end": 32,
+            "text": "65 dollars"
+          }
+        ],
+        "conflicts": [
+          [
+            1,
+            2
+          ]
+        ],
+        "duplicates": []
+      }
+    },
+    {
+      "method": "semantic_only",
+      "id": "case-20",
+      "source": "pass",
+      "split": "test",
+      "category": "temporal",
+      "label": "Sufficient",
+      "status": "Sufficient",
+      "score": 0.8344278190511536,
+      "accepted": true,
+      "seconds": 0.0034311130000332923,
+      "diagnostics": null,
+      "reference": {
+        "evidence": [
+          {
+            "rank": 1,
+            "start": 29,
+            "end": 39,
+            "text": "40 dollars"
+          }
+        ],
+        "conflicts": [],
+        "duplicates": []
+      }
+    },
+    {
+      "method": "semantic_only",
+      "id": "case-21",
+      "source": "archive",
+      "split": "test",
+      "category": "partial",
+      "label": "Needs correction",
+      "status": "Sufficient",
+      "score": 0.5690021914701404,
+      "accepted": true,
+      "seconds": 0.005814911000015854,
+      "diagnostics": null,
+      "reference": {
+        "evidence": [
+          {
+            "rank": 1,
+            "start": 23,
+            "end": 36,
+            "text": "10 am to 4 pm"
+          }
+        ],
+        "conflicts": [],
+        "duplicates": []
+      }
+    },
+    {
+      "method": "semantic_only",
+      "id": "case-22",
+      "source": "archive",
+      "split": "test",
+      "category": "complementary",
+      "label": "Sufficient",
+      "status": "Sufficient",
+      "score": 0.7046876556137152,
+      "accepted": true,
+      "seconds": 0.003942082999856211,
+      "diagnostics": null,
+      "reference": {
+        "evidence": [
+          {
+            "rank": 1,
+            "start": 30,
+            "end": 43,
+            "text": "10 am to 4 pm"
+          },
+          {
+            "rank": 2,
+            "start": 27,
+            "end": 43,
+            "text": "8 cents per page"
+          }
+        ],
+        "conflicts": [],
+        "duplicates": []
+      }
+    },
+    {
+      "method": "semantic_only",
+      "id": "case-23",
+      "source": "bicycle",
+      "split": "test",
+      "category": "paraphrase",
+      "label": "Sufficient",
+      "status": "Abstain",
+      "score": 0.41274805391578917,
+      "accepted": false,
+      "seconds": 0.0025610190000406874,
+      "diagnostics": null,
+      "reference": {
+        "evidence": [
+          {
+            "rank": 1,
+            "start": 40,
+            "end": 54,
+            "text": "basement racks"
+          }
+        ],
+        "conflicts": [],
+        "duplicates": []
+      }
+    },
+    {
+      "method": "semantic_only",
+      "id": "case-24",
+      "source": "bicycle",
+      "split": "test",
+      "category": "distractor",
+      "label": "Insufficient",
+      "status": "Abstain",
+      "score": 0.23134025201659392,
+      "accepted": false,
+      "seconds": 0.002906680000023698,
+      "diagnostics": null,
+      "reference": {
+        "evidence": [],
+        "conflicts": [],
+        "duplicates": []
+      }
+    },
+    {
+      "method": "semantic_only",
+      "id": "case-25",
+      "source": "admissions",
+      "split": "test",
+      "category": "dates",
+      "label": "Needs correction",
+      "status": "Sufficient",
+      "score": 0.8766977333648626,
+      "accepted": true,
+      "seconds": 0.0029919080000126996,
+      "diagnostics": null,
+      "reference": {
+        "evidence": [
+          {
+            "rank": 1,
+            "start": 31,
+            "end": 38,
+            "text": "April 3"
+          },
+          {
+            "rank": 2,
+            "start": 31,
+            "end": 39,
+            "text": "April 17"
+          }
+        ],
+        "conflicts": [
+          [
+            1,
+            2
+          ]
+        ],
+        "duplicates": []
+      }
+    },
+    {
+      "method": "semantic_only",
+      "id": "case-26",
+      "source": "admissions",
+      "split": "test",
+      "category": "keyword_stuffing",
+      "label": "Insufficient",
+      "status": "Sufficient",
+      "score": 0.8753007250164926,
+      "accepted": true,
+      "seconds": 0.0033749969998098095,
+      "diagnostics": null,
+      "reference": {
+        "evidence": [],
+        "conflicts": [],
+        "duplicates": []
+      }
+    },
+    {
+      "method": "semantic_only",
+      "id": "case-27",
+      "source": "wifi",
+      "split": "test",
+      "category": "near_duplicate",
+      "label": "Sufficient",
+      "status": "Sufficient",
+      "score": 0.7755943489175963,
+      "accepted": true,
+      "seconds": 0.004270281000117393,
+      "diagnostics": null,
+      "reference": {
+        "evidence": [
+          {
+            "rank": 1,
+            "start": 37,
+            "end": 42,
+            "text": "lobby"
+          },
+          {
+            "rank": 2,
+            "start": 47,
+            "end": 52,
+            "text": "lobby"
+          }
+        ],
+        "conflicts": [],
+        "duplicates": [
+          [
+            1,
+            2
+          ]
+        ]
+      }
+    },
+    {
+      "method": "semantic_only",
+      "id": "case-28",
+      "source": "wifi",
+      "split": "test",
+      "category": "exact_duplicate",
+      "label": "Sufficient",
+      "status": "Sufficient",
+      "score": 0.805143345388893,
+      "accepted": true,
+      "seconds": 0.0032795570000416774,
+      "diagnostics": null,
+      "reference": {
+        "evidence": [
+          {
+            "rank": 1,
+            "start": 37,
+            "end": 42,
+            "text": "lobby"
+          },
+          {
+            "rank": 2,
+            "start": 37,
+            "end": 42,
+            "text": "lobby"
+          }
+        ],
+        "conflicts": [],
+        "duplicates": [
+          [
+            1,
+            2
+          ]
+        ]
+      }
+    },
+    {
+      "method": "semantic_only",
+      "id": "case-29",
+      "source": "pool",
+      "split": "test",
+      "category": "negation",
+      "label": "Needs correction",
+      "status": "Sufficient",
+      "score": 0.9046656514536908,
+      "accepted": true,
+      "seconds": 0.0033802420000483835,
+      "diagnostics": null,
+      "reference": {
+        "evidence": [
+          {
+            "rank": 1,
+            "start": 9,
+            "end": 16,
+            "text": "allowed"
+          },
+          {
+            "rank": 2,
+            "start": 9,
+            "end": 20,
+            "text": "not allowed"
+          }
+        ],
+        "conflicts": [
+          [
+            1,
+            2
+          ]
+        ],
+        "duplicates": []
+      }
+    },
+    {
+      "method": "semantic_only",
+      "id": "case-30",
+      "source": "pool",
+      "split": "test",
+      "category": "scope",
+      "label": "Sufficient",
+      "status": "Sufficient",
+      "score": 0.8157220786121103,
+      "accepted": true,
+      "seconds": 0.0037541369999871677,
+      "diagnostics": null,
+      "reference": {
+        "evidence": [
+          {
+            "rank": 1,
+            "start": 25,
+            "end": 29,
+            "text": "7 am"
+          }
+        ],
+        "conflicts": [],
+        "duplicates": []
+      }
+    },
+    {
+      "method": "semantic_only",
+      "id": "case-31",
+      "source": "rental",
+      "split": "test",
+      "category": "partial",
+      "label": "Needs correction",
+      "status": "Sufficient",
+      "score": 0.7246061445128366,
+      "accepted": true,
+      "seconds": 0.002905395999960092,
+      "diagnostics": null,
+      "reference": {
+        "evidence": [
+          {
+            "rank": 1,
+            "start": 25,
+            "end": 37,
+            "text": "21 years old"
+          }
+        ],
+        "conflicts": [],
+        "duplicates": []
+      }
+    },
+    {
+      "method": "semantic_only",
+      "id": "case-32",
+      "source": "rental",
+      "split": "test",
+      "category": "distractor",
+      "label": "Insufficient",
+      "status": "Abstain",
+      "score": 0.0,
+      "accepted": false,
+      "seconds": 0.002401899999995294,
+      "diagnostics": null,
+      "reference": {
+        "evidence": [],
+        "conflicts": [],
+        "duplicates": []
+      }
+    },
+    {
+      "method": "semantic_only",
+      "id": "case-33",
+      "source": "birdwalk",
+      "split": "test",
+      "category": "answerable",
+      "label": "Sufficient",
+      "status": "Sufficient",
+      "score": 0.5910087795250972,
+      "accepted": true,
+      "seconds": 0.003390208999917377,
+      "diagnostics": null,
+      "reference": {
+        "evidence": [
+          {
+            "rank": 1,
+            "start": 24,
+            "end": 33,
+            "text": "Asha Rana"
+          }
+        ],
+        "conflicts": [],
+        "duplicates": []
+      }
+    },
+    {
+      "method": "semantic_only",
+      "id": "case-34",
+      "source": "badge",
+      "split": "test",
+      "category": "unanswerable",
+      "label": "Insufficient",
+      "status": "Sufficient",
+      "score": 0.7507731277823476,
+      "accepted": true,
+      "seconds": 0.0026162669998939236,
+      "diagnostics": null,
+      "reference": {
+        "evidence": [],
+        "conflicts": [],
+        "duplicates": []
+      }
+    },
+    {
+      "method": "semantic_only",
+      "id": "case-35",
+      "source": "refund",
+      "split": "test",
+      "category": "paraphrase",
+      "label": "Sufficient",
+      "status": "Sufficient",
+      "score": 0.5886493093994865,
+      "accepted": true,
+      "seconds": 0.0027405080002154136,
+      "diagnostics": null,
+      "reference": {
+        "evidence": [
+          {
+            "rank": 1,
+            "start": 43,
+            "end": 56,
+            "text": "fourteen days"
+          }
+        ],
+        "conflicts": [],
+        "duplicates": []
+      }
+    },
+    {
+      "method": "semantic_only",
+      "id": "case-36",
+      "source": "input-b",
+      "split": "test",
+      "category": "malformed",
+      "label": "Insufficient",
+      "status": "Insufficient",
+      "score": null,
+      "accepted": false,
+      "seconds": 6.202000122357276e-06,
+      "diagnostics": null,
+      "reference": {
+        "evidence": [],
+        "conflicts": [],
+        "duplicates": []
+      }
+    },
+    {
+      "method": "semantic_only",
+      "id": "case-37",
+      "source": "input-c",
+      "split": "test",
+      "category": "empty",
+      "label": "Insufficient",
+      "status": "Insufficient",
+      "score": null,
+      "accepted": false,
+      "seconds": 1.0670000847312622e-06,
+      "diagnostics": null,
+      "reference": {
+        "evidence": [],
+        "conflicts": [],
+        "duplicates": []
+      }
+    },
+    {
+      "method": "semantic_only",
+      "id": "case-38",
+      "source": "train",
+      "split": "test",
+      "category": "exact_duplicate",
+      "label": "Sufficient",
+      "status": "Sufficient",
+      "score": 0.6784450356994894,
+      "accepted": true,
+      "seconds": 0.003121964999991178,
+      "diagnostics": null,
+      "reference": {
+        "evidence": [
+          {
+            "rank": 1,
+            "start": 28,
+            "end": 41,
+            "text": "platform nine"
+          },
+          {
+            "rank": 2,
+            "start": 28,
+            "end": 41,
+            "text": "platform nine"
+          }
+        ],
+        "conflicts": [],
+        "duplicates": [
+          [
+            1,
+            2
+          ]
+        ]
+      }
+    },
+    {
+      "method": "semantic_only",
+      "id": "case-39",
+      "source": "parcel",
+      "split": "test",
+      "category": "partial",
+      "label": "Needs correction",
+      "status": "Sufficient",
+      "score": 0.6511663836810127,
+      "accepted": true,
+      "seconds": 0.0024634579999656125,
+      "diagnostics": null,
+      "reference": {
+        "evidence": [
+          {
+            "rank": 1,
+            "start": 28,
+            "end": 40,
+            "text": "15 kilograms"
+          }
+        ],
+        "conflicts": [],
+        "duplicates": []
+      }
+    },
+    {
+      "method": "semantic_only",
+      "id": "case-40",
+      "source": "locker",
+      "split": "test",
+      "category": "keyword_stuffing",
+      "label": "Insufficient",
+      "status": "Sufficient",
+      "score": 0.9448274242110232,
+      "accepted": true,
+      "seconds": 0.0029875279999487248,
+      "diagnostics": null,
+      "reference": {
+        "evidence": [],
+        "conflicts": [],
+        "duplicates": []
+      }
+    },
+    {
+      "method": "phase1",
+      "id": "case-01",
+      "source": "orchard",
+      "split": "dev",
+      "category": "answerable",
+      "label": "Sufficient",
+      "status": "Sufficient",
+      "score": 92.64976826440508,
+      "accepted": true,
+      "seconds": 0.022171473000071273,
+      "diagnostics": {
+        "conflicts": [],
+        "duplicates": [],
+        "evidence": [
+          {
+            "rank": 1,
+            "start": 24,
+            "end": 32,
+            "text": "12 euros"
+          }
+        ],
+        "aspects": {
+          "Orchard entry fee": "supported"
+        }
+      },
+      "reference": {
+        "evidence": [
+          {
+            "rank": 1,
+            "start": 24,
+            "end": 32,
+            "text": "12 euros"
+          }
+        ],
+        "conflicts": [],
+        "duplicates": []
+      }
+    },
+    {
+      "method": "phase1",
+      "id": "case-02",
+      "source": "orchard",
+      "split": "dev",
+      "category": "numbers",
+      "label": "Needs correction",
+      "status": "Needs correction",
+      "score": 90.95897479907887,
+      "accepted": false,
+      "seconds": 0.04982421900012923,
+      "diagnostics": {
+        "conflicts": [
+          [
+            1,
+            2
+          ]
+        ],
+        "duplicates": [],
+        "evidence": [
+          {
+            "rank": 1,
+            "start": 25,
+            "end": 33,
+            "text": "12 euros"
+          },
+          {
+            "rank": 2,
+            "start": 25,
+            "end": 33,
+            "text": "18 euros"
+          }
+        ],
+        "aspects": {
+          "Orchard entry fee": "supported"
+        }
+      },
+      "reference": {
+        "evidence": [
+          {
+            "rank": 1,
+            "start": 25,
+            "end": 33,
+            "text": "12 euros"
+          },
+          {
+            "rank": 2,
+            "start": 25,
+            "end": 33,
+            "text": "18 euros"
+          }
+        ],
+        "conflicts": [
+          [
+            1,
+            2
+          ]
+        ],
+        "duplicates": []
+      }
+    },
+    {
+      "method": "phase1",
+      "id": "case-03",
+      "source": "lab",
+      "split": "dev",
+      "category": "partial",
+      "label": "Needs correction",
+      "status": "Needs correction",
+      "score": 61.31417163034049,
+      "accepted": false,
+      "seconds": 0.0207385510000222,
+      "diagnostics": {
+        "conflicts": [],
+        "duplicates": [],
+        "evidence": [
+          {
+            "rank": 1,
+            "start": 14,
+            "end": 26,
+            "text": "9 am to 5 pm"
+          }
+        ],
+        "aspects": {
+          "lab hours": "supported",
+          "entry requirements": "unsupported"
+        }
+      },
+      "reference": {
+        "evidence": [
+          {
+            "rank": 1,
+            "start": 14,
+            "end": 26,
+            "text": "9 am to 5 pm"
+          }
+        ],
+        "conflicts": [],
+        "duplicates": []
+      }
+    },
+    {
+      "method": "phase1",
+      "id": "case-04",
+      "source": "lab",
+      "split": "dev",
+      "category": "unanswerable",
+      "label": "Insufficient",
+      "status": "Insufficient",
+      "score": 50.33298897384132,
+      "accepted": false,
+      "seconds": 0.01819087200010472,
+      "diagnostics": {
+        "conflicts": [],
+        "duplicates": [],
+        "evidence": [],
+        "aspects": {
+          "lab entry requirements": "partial"
+        }
+      },
+      "reference": {
+        "evidence": [],
+        "conflicts": [],
+        "duplicates": []
+      }
+    },
+    {
+      "method": "phase1",
+      "id": "case-05",
+      "source": "museum",
+      "split": "dev",
+      "category": "paraphrase",
+      "label": "Sufficient",
+      "status": "Sufficient",
+      "score": 88.57332712540368,
+      "accepted": true,
+      "seconds": 0.018649724999932005,
+      "diagnostics": {
+        "conflicts": [],
+        "duplicates": [],
+        "evidence": [
+          {
+            "rank": 1,
+            "start": 0,
+            "end": 14,
+            "text": "Schoolchildren"
+          }
+        ],
+        "aspects": {
+          "Who may enter the exhibition for free": "supported"
+        }
+      },
+      "reference": {
+        "evidence": [
+          {
+            "rank": 1,
+            "start": 0,
+            "end": 14,
+            "text": "Schoolchildren"
+          }
+        ],
+        "conflicts": [],
+        "duplicates": []
+      }
+    },
+    {
+      "method": "phase1",
+      "id": "case-06",
+      "source": "museum",
+      "split": "dev",
+      "category": "distractor",
+      "label": "Insufficient",
+      "status": "Insufficient",
+      "score": 20.34382798923882,
+      "accepted": false,
+      "seconds": 0.010450682000055167,
+      "diagnostics": {
+        "conflicts": [],
+        "duplicates": [],
+        "evidence": [],
+        "aspects": {
+          "exhibition": "unsupported"
+        }
+      },
+      "reference": {
+        "evidence": [],
+        "conflicts": [],
+        "duplicates": []
+      }
+    },
+    {
+      "method": "phase1",
+      "id": "case-07",
+      "source": "trail",
+      "split": "dev",
+      "category": "near_duplicate",
+      "label": "Sufficient",
+      "status": "Sufficient",
+      "score": 92.75303579283725,
+      "accepted": true,
+      "seconds": 0.04756665799982329,
+      "diagnostics": {
+        "conflicts": [],
+        "duplicates": [],
+        "evidence": [
+          {
+            "rank": 1,
+            "start": 20,
+            "end": 26,
+            "text": "sunset"
+          },
+          {
+            "rank": 2,
+            "start": 31,
+            "end": 38,
+            "text": "sundown"
+          }
+        ],
+        "aspects": {
+          "trail close": "supported"
+        }
+      },
+      "reference": {
+        "evidence": [
+          {
+            "rank": 1,
+            "start": 20,
+            "end": 26,
+            "text": "sunset"
+          },
+          {
+            "rank": 2,
+            "start": 31,
+            "end": 38,
+            "text": "sundown"
+          }
+        ],
+        "conflicts": [],
+        "duplicates": [
+          [
+            1,
+            2
+          ]
+        ]
+      }
+    },
+    {
+      "method": "phase1",
+      "id": "case-08",
+      "source": "trail",
+      "split": "dev",
+      "category": "exact_duplicate",
+      "label": "Sufficient",
+      "status": "Sufficient",
+      "score": 88.88587965582849,
+      "accepted": true,
+      "seconds": 0.0203675000000203,
+      "diagnostics": {
+        "conflicts": [],
+        "duplicates": [
+          [
+            1,
+            2
+          ]
+        ],
+        "evidence": [
+          {
+            "rank": 1,
+            "start": 20,
+            "end": 26,
+            "text": "sunset"
+          },
+          {
+            "rank": 2,
+            "start": 20,
+            "end": 26,
+            "text": "sunset"
+          }
+        ],
+        "aspects": {
+          "trail close": "supported"
+        }
+      },
+      "reference": {
+        "evidence": [
+          {
+            "rank": 1,
+            "start": 20,
+            "end": 26,
+            "text": "sunset"
+          },
+          {
+            "rank": 2,
+            "start": 20,
+            "end": 26,
+            "text": "sunset"
+          }
+        ],
+        "conflicts": [],
+        "duplicates": [
+          [
+            1,
+            2
+          ]
+        ]
+      }
+    },
+    {
+      "method": "phase1",
+      "id": "case-09",
+      "source": "grant",
+      "split": "dev",
+      "category": "dates",
+      "label": "Needs correction",
+      "status": "Needs correction",
+      "score": 92.87785788151534,
+      "accepted": false,
+      "seconds": 0.04266245600001639,
+      "diagnostics": {
+        "conflicts": [
+          [
+            1,
+            2
+          ]
+        ],
+        "duplicates": [],
+        "evidence": [
+          {
+            "rank": 1,
+            "start": 22,
+            "end": 28,
+            "text": "June 2"
+          },
+          {
+            "rank": 2,
+            "start": 22,
+            "end": 28,
+            "text": "July 8"
+          }
+        ],
+        "aspects": {
+          "grant deadline": "supported"
+        }
+      },
+      "reference": {
+        "evidence": [
+          {
+            "rank": 1,
+            "start": 22,
+            "end": 28,
+            "text": "June 2"
+          },
+          {
+            "rank": 2,
+            "start": 22,
+            "end": 28,
+            "text": "July 8"
+          }
+        ],
+        "conflicts": [
+          [
+            1,
+            2
+          ]
+        ],
+        "duplicates": []
+      }
+    },
+    {
+      "method": "phase1",
+      "id": "case-10",
+      "source": "grant",
+      "split": "dev",
+      "category": "keyword_stuffing",
+      "label": "Insufficient",
+      "status": "Insufficient",
+      "score": 46.492590921464924,
+      "accepted": false,
+      "seconds": 0.01840570099989236,
+      "diagnostics": {
+        "conflicts": [],
+        "duplicates": [],
+        "evidence": [],
+        "aspects": {
+          "grant deadline": "partial"
+        }
+      },
+      "reference": {
+        "evidence": [],
+        "conflicts": [],
+        "duplicates": []
+      }
+    },
+    {
+      "method": "phase1",
+      "id": "case-11",
+      "source": "key",
+      "split": "dev",
+      "category": "complementary",
+      "label": "Sufficient",
+      "status": "Needs correction",
+      "score": 71.61131135183132,
+      "accepted": false,
+      "seconds": 0.05200100399997609,
+      "diagnostics": {
+        "conflicts": [],
+        "duplicates": [],
+        "evidence": [
+          {
+            "rank": 2,
+            "start": 22,
+            "end": 44,
+            "text": "30 requests per minute"
+          }
+        ],
+        "aspects": {
+          "API fee": "partial",
+          "rate limit": "supported"
+        }
+      },
+      "reference": {
+        "evidence": [
+          {
+            "rank": 1,
+            "start": 15,
+            "end": 25,
+            "text": "$4 monthly"
+          },
+          {
+            "rank": 2,
+            "start": 22,
+            "end": 44,
+            "text": "30 requests per minute"
+          }
+        ],
+        "conflicts": [],
+        "duplicates": []
+      }
+    },
+    {
+      "method": "phase1",
+      "id": "case-12",
+      "source": "key",
+      "split": "dev",
+      "category": "partial",
+      "label": "Needs correction",
+      "status": "Needs correction",
+      "score": 74.38411028456147,
+      "accepted": false,
+      "seconds": 0.02606341499995324,
+      "diagnostics": {
+        "conflicts": [],
+        "duplicates": [],
+        "evidence": [
+          {
+            "rank": 1,
+            "start": 15,
+            "end": 17,
+            "text": "$4"
+          }
+        ],
+        "aspects": {
+          "API fee": "supported",
+          "rate limit": "partial"
+        }
+      },
+      "reference": {
+        "evidence": [
+          {
+            "rank": 1,
+            "start": 15,
+            "end": 25,
+            "text": "$4 monthly"
+          }
+        ],
+        "conflicts": [],
+        "duplicates": []
+      }
+    },
+    {
+      "method": "phase1",
+      "id": "case-13",
+      "source": "input-a",
+      "split": "dev",
+      "category": "empty",
+      "label": "Insufficient",
+      "status": "Insufficient",
+      "score": null,
+      "accepted": false,
+      "seconds": 3.029599997717014e-05,
+      "diagnostics": {
+        "conflicts": [],
+        "duplicates": [],
+        "evidence": [],
+        "aspects": {}
+      },
+      "reference": {
+        "evidence": [],
+        "conflicts": [],
+        "duplicates": []
+      }
+    },
+    {
+      "method": "phase1",
+      "id": "case-14",
+      "source": "bus",
+      "split": "dev",
+      "category": "temporal",
+      "label": "Sufficient",
+      "status": "Sufficient",
+      "score": 97.10413765770372,
+      "accepted": true,
+      "seconds": 0.023098440000012488,
+      "diagnostics": {
+        "conflicts": [],
+        "duplicates": [],
+        "evidence": [
+          {
+            "rank": 2,
+            "start": 25,
+            "end": 27,
+            "text": "$4"
+          }
+        ],
+        "aspects": {
+          "bus fare in 2024": "supported"
+        }
+      },
+      "reference": {
+        "evidence": [
+          {
+            "rank": 2,
+            "start": 25,
+            "end": 27,
+            "text": "$4"
+          }
+        ],
+        "conflicts": [],
+        "duplicates": []
+      }
+    },
+    {
+      "method": "phase1",
+      "id": "case-15",
+      "source": "workshop",
+      "split": "dev",
+      "category": "negation",
+      "label": "Needs correction",
+      "status": "Needs correction",
+      "score": 93.11390406312421,
+      "accepted": false,
+      "seconds": 0.07190739400016355,
+      "diagnostics": {
+        "conflicts": [
+          [
+            1,
+            2
+          ]
+        ],
+        "duplicates": [],
+        "evidence": [
+          {
+            "rank": 1,
+            "start": 0,
+            "end": 38,
+            "text": "Visitors are permitted in the workshop"
+          },
+          {
+            "rank": 2,
+            "start": 0,
+            "end": 39,
+            "text": "Visitors are prohibited in the workshop"
+          }
+        ],
+        "aspects": {
+          "Are visitors allowed in the workshop": "supported"
+        }
+      },
+      "reference": {
+        "evidence": [
+          {
+            "rank": 1,
+            "start": 13,
+            "end": 22,
+            "text": "permitted"
+          },
+          {
+            "rank": 2,
+            "start": 13,
+            "end": 23,
+            "text": "prohibited"
+          }
+        ],
+        "conflicts": [
+          [
+            1,
+            2
+          ]
+        ],
+        "duplicates": []
+      }
+    },
+    {
+      "method": "phase1",
+      "id": "case-16",
+      "source": "lodge",
+      "split": "dev",
+      "category": "answerable",
+      "label": "Sufficient",
+      "status": "Sufficient",
+      "score": 93.19902831135441,
+      "accepted": true,
+      "seconds": 0.021434427000031064,
+      "diagnostics": {
+        "conflicts": [],
+        "duplicates": [],
+        "evidence": [
+          {
+            "rank": 1,
+            "start": 23,
+            "end": 32,
+            "text": "reception"
+          }
+        ],
+        "aspects": {
+          "guests collect their keys": "supported"
+        }
+      },
+      "reference": {
+        "evidence": [
+          {
+            "rank": 1,
+            "start": 23,
+            "end": 32,
+            "text": "reception"
+          }
+        ],
+        "conflicts": [],
+        "duplicates": []
+      }
+    },
+    {
+      "method": "phase1",
+      "id": "case-17",
+      "source": "ferry",
+      "split": "test",
+      "category": "answerable",
+      "label": "Sufficient",
+      "status": "Sufficient",
+      "score": 92.48021309805296,
+      "accepted": true,
+      "seconds": 0.021329805000050328,
+      "diagnostics": {
+        "conflicts": [],
+        "duplicates": [],
+        "evidence": [
+          {
+            "rank": 1,
+            "start": 30,
+            "end": 40,
+            "text": "North Pier"
+          }
+        ],
+        "aspects": {
+          "island ferry depart from": "supported"
+        }
+      },
+      "reference": {
+        "evidence": [
+          {
+            "rank": 1,
+            "start": 30,
+            "end": 40,
+            "text": "North Pier"
+          }
+        ],
+        "conflicts": [],
+        "duplicates": []
+      }
+    },
+    {
+      "method": "phase1",
+      "id": "case-18",
+      "source": "ferry",
+      "split": "test",
+      "category": "unanswerable",
+      "label": "Insufficient",
+      "status": "Insufficient",
+      "score": 50.3006735875228,
+      "accepted": false,
+      "seconds": 0.016054436000104033,
+      "diagnostics": {
+        "conflicts": [],
+        "duplicates": [],
+        "evidence": [],
+        "aspects": {
+          "island ferry ticket": "partial"
+        }
+      },
+      "reference": {
+        "evidence": [],
+        "conflicts": [],
+        "duplicates": []
+      }
+    },
+    {
+      "method": "phase1",
+      "id": "case-19",
+      "source": "pass",
+      "split": "test",
+      "category": "numbers",
+      "label": "Needs correction",
+      "status": "Needs correction",
+      "score": 89.96674868833556,
+      "accepted": false,
+      "seconds": 0.06552529500004312,
+      "diagnostics": {
+        "conflicts": [
+          [
+            1,
+            2
+          ]
+        ],
+        "duplicates": [],
+        "evidence": [
+          {
+            "rank": 1,
+            "start": 22,
+            "end": 32,
+            "text": "40 dollars"
+          },
+          {
+            "rank": 2,
+            "start": 22,
+            "end": 32,
+            "text": "65 dollars"
+          }
+        ],
+        "aspects": {
+          "annual pass price": "supported"
+        }
+      },
+      "reference": {
+        "evidence": [
+          {
+            "rank": 1,
+            "start": 22,
+            "end": 32,
+            "text": "40 dollars"
+          },
+          {
+            "rank": 2,
+            "start": 22,
+            "end": 32,
+            "text": "65 dollars"
+          }
+        ],
+        "conflicts": [
+          [
+            1,
+            2
+          ]
+        ],
+        "duplicates": []
+      }
+    },
+    {
+      "method": "phase1",
+      "id": "case-20",
+      "source": "pass",
+      "split": "test",
+      "category": "temporal",
+      "label": "Sufficient",
+      "status": "Sufficient",
+      "score": 95.86069547627883,
+      "accepted": true,
+      "seconds": 0.06352573900016978,
+      "diagnostics": {
+        "conflicts": [],
+        "duplicates": [],
+        "evidence": [
+          {
+            "rank": 1,
+            "start": 29,
+            "end": 39,
+            "text": "40 dollars"
+          }
+        ],
+        "aspects": {
+          "How much did the annual pass cost in 2022": "supported"
+        }
+      },
+      "reference": {
+        "evidence": [
+          {
+            "rank": 1,
+            "start": 29,
+            "end": 39,
+            "text": "40 dollars"
+          }
+        ],
+        "conflicts": [],
+        "duplicates": []
+      }
+    },
+    {
+      "method": "phase1",
+      "id": "case-21",
+      "source": "archive",
+      "split": "test",
+      "category": "partial",
+      "label": "Needs correction",
+      "status": "Needs correction",
+      "score": 66.72505478675352,
+      "accepted": false,
+      "seconds": 0.03398883500017291,
+      "diagnostics": {
+        "conflicts": [],
+        "duplicates": [],
+        "evidence": [
+          {
+            "rank": 1,
+            "start": 23,
+            "end": 36,
+            "text": "10 am to 4 pm"
+          }
+        ],
+        "aspects": {
+          "archive opening hours": "supported",
+          "copying fee": "partial"
+        }
+      },
+      "reference": {
+        "evidence": [
+          {
+            "rank": 1,
+            "start": 23,
+            "end": 36,
+            "text": "10 am to 4 pm"
+          }
+        ],
+        "conflicts": [],
+        "duplicates": []
+      }
+    },
+    {
+      "method": "phase1",
+      "id": "case-22",
+      "source": "archive",
+      "split": "test",
+      "category": "complementary",
+      "label": "Sufficient",
+      "status": "Sufficient",
+      "score": 92.61719139034288,
+      "accepted": true,
+      "seconds": 0.03272639900001195,
+      "diagnostics": {
+        "conflicts": [],
+        "duplicates": [],
+        "evidence": [
+          {
+            "rank": 1,
+            "start": 30,
+            "end": 43,
+            "text": "10 am to 4 pm"
+          },
+          {
+            "rank": 2,
+            "start": 27,
+            "end": 43,
+            "text": "8 cents per page"
+          }
+        ],
+        "aspects": {
+          "archive opening hours": "supported",
+          "copying fee": "supported"
+        }
+      },
+      "reference": {
+        "evidence": [
+          {
+            "rank": 1,
+            "start": 30,
+            "end": 43,
+            "text": "10 am to 4 pm"
+          },
+          {
+            "rank": 2,
+            "start": 27,
+            "end": 43,
+            "text": "8 cents per page"
+          }
+        ],
+        "conflicts": [],
+        "duplicates": []
+      }
+    },
+    {
+      "method": "phase1",
+      "id": "case-23",
+      "source": "bicycle",
+      "split": "test",
+      "category": "paraphrase",
+      "label": "Sufficient",
+      "status": "Insufficient",
+      "score": 40.31870134789473,
+      "accepted": false,
+      "seconds": 0.017854826999837314,
+      "diagnostics": {
+        "conflicts": [],
+        "duplicates": [],
+        "evidence": [],
+        "aspects": {
+          "Where can I leave my bike": "partial"
+        }
+      },
+      "reference": {
+        "evidence": [
+          {
+            "rank": 1,
+            "start": 40,
+            "end": 54,
+            "text": "basement racks"
+          }
+        ],
+        "conflicts": [],
+        "duplicates": []
+      }
+    },
+    {
+      "method": "phase1",
+      "id": "case-24",
+      "source": "bicycle",
+      "split": "test",
+      "category": "distractor",
+      "label": "Insufficient",
+      "status": "Insufficient",
+      "score": 20.78350630041485,
+      "accepted": false,
+      "seconds": 0.01816638399986914,
+      "diagnostics": {
+        "conflicts": [],
+        "duplicates": [],
+        "evidence": [],
+        "aspects": {
+          "Where can I leave my bike": "unsupported"
+        }
+      },
+      "reference": {
+        "evidence": [],
+        "conflicts": [],
+        "duplicates": []
+      }
+    },
+    {
+      "method": "phase1",
+      "id": "case-25",
+      "source": "admissions",
+      "split": "test",
+      "category": "dates",
+      "label": "Needs correction",
+      "status": "Needs correction",
+      "score": 91.91744333412156,
+      "accepted": false,
+      "seconds": 0.04512252800009264,
+      "diagnostics": {
+        "conflicts": [
+          [
+            1,
+            2
+          ]
+        ],
+        "duplicates": [],
+        "evidence": [
+          {
+            "rank": 1,
+            "start": 31,
+            "end": 38,
+            "text": "April 3"
+          },
+          {
+            "rank": 2,
+            "start": 31,
+            "end": 39,
+            "text": "April 17"
+          }
+        ],
+        "aspects": {
+          "admissions interview": "supported"
+        }
+      },
+      "reference": {
+        "evidence": [
+          {
+            "rank": 1,
+            "start": 31,
+            "end": 38,
+            "text": "April 3"
+          },
+          {
+            "rank": 2,
+            "start": 31,
+            "end": 39,
+            "text": "April 17"
+          }
+        ],
+        "conflicts": [
+          [
+            1,
+            2
+          ]
+        ],
+        "duplicates": []
+      }
+    },
+    {
+      "method": "phase1",
+      "id": "case-26",
+      "source": "admissions",
+      "split": "test",
+      "category": "keyword_stuffing",
+      "label": "Insufficient",
+      "status": "Insufficient",
+      "score": 51.88251812541231,
+      "accepted": false,
+      "seconds": 0.07118532200001937,
+      "diagnostics": {
+        "conflicts": [],
+        "duplicates": [],
+        "evidence": [],
+        "aspects": {
+          "admissions interview": "partial"
+        }
+      },
+      "reference": {
+        "evidence": [],
+        "conflicts": [],
+        "duplicates": []
+      }
+    },
+    {
+      "method": "phase1",
+      "id": "case-27",
+      "source": "wifi",
+      "split": "test",
+      "category": "near_duplicate",
+      "label": "Sufficient",
+      "status": "Sufficient",
+      "score": 94.3898587229399,
+      "accepted": true,
+      "seconds": 0.044903323000198725,
+      "diagnostics": {
+        "conflicts": [],
+        "duplicates": [],
+        "evidence": [
+          {
+            "rank": 1,
+            "start": 30,
+            "end": 42,
+            "text": "in the lobby"
+          },
+          {
+            "rank": 2,
+            "start": 40,
+            "end": 52,
+            "text": "in the lobby"
+          }
+        ],
+        "aspects": {
+          "guest Wi-Fi available": "supported"
+        }
+      },
+      "reference": {
+        "evidence": [
+          {
+            "rank": 1,
+            "start": 37,
+            "end": 42,
+            "text": "lobby"
+          },
+          {
+            "rank": 2,
+            "start": 47,
+            "end": 52,
+            "text": "lobby"
+          }
+        ],
+        "conflicts": [],
+        "duplicates": [
+          [
+            1,
+            2
+          ]
+        ]
+      }
+    },
+    {
+      "method": "phase1",
+      "id": "case-28",
+      "source": "wifi",
+      "split": "test",
+      "category": "exact_duplicate",
+      "label": "Sufficient",
+      "status": "Sufficient",
+      "score": 90.12858363472233,
+      "accepted": true,
+      "seconds": 0.027007417000049827,
+      "diagnostics": {
+        "conflicts": [],
+        "duplicates": [
+          [
+            1,
+            2
+          ]
+        ],
+        "evidence": [
+          {
+            "rank": 1,
+            "start": 33,
+            "end": 42,
+            "text": "the lobby"
+          },
+          {
+            "rank": 2,
+            "start": 33,
+            "end": 42,
+            "text": "the lobby"
+          }
+        ],
+        "aspects": {
+          "guest Wi-Fi available": "supported"
+        }
+      },
+      "reference": {
+        "evidence": [
+          {
+            "rank": 1,
+            "start": 37,
+            "end": 42,
+            "text": "lobby"
+          },
+          {
+            "rank": 2,
+            "start": 37,
+            "end": 42,
+            "text": "lobby"
+          }
+        ],
+        "conflicts": [],
+        "duplicates": [
+          [
+            1,
+            2
+          ]
+        ]
+      }
+    },
+    {
+      "method": "phase1",
+      "id": "case-29",
+      "source": "pool",
+      "split": "test",
+      "category": "negation",
+      "label": "Needs correction",
+      "status": "Needs correction",
+      "score": 92.61664128634227,
+      "accepted": false,
+      "seconds": 0.06592784999998003,
+      "diagnostics": {
+        "conflicts": [
+          [
+            1,
+            2
+          ]
+        ],
+        "duplicates": [],
+        "evidence": [
+          {
+            "rank": 2,
+            "start": 0,
+            "end": 32,
+            "text": "Dogs are not allowed in the pool"
+          }
+        ],
+        "aspects": {
+          "Are dogs allowed in the pool": "supported"
+        }
+      },
+      "reference": {
+        "evidence": [
+          {
+            "rank": 1,
+            "start": 9,
+            "end": 16,
+            "text": "allowed"
+          },
+          {
+            "rank": 2,
+            "start": 9,
+            "end": 20,
+            "text": "not allowed"
+          }
+        ],
+        "conflicts": [
+          [
+            1,
+            2
+          ]
+        ],
+        "duplicates": []
+      }
+    },
+    {
+      "method": "phase1",
+      "id": "case-30",
+      "source": "pool",
+      "split": "test",
+      "category": "scope",
+      "label": "Sufficient",
+      "status": "Sufficient",
+      "score": 95.39305196530276,
+      "accepted": true,
+      "seconds": 0.020975677000024007,
+      "diagnostics": {
+        "conflicts": [],
+        "duplicates": [],
+        "evidence": [
+          {
+            "rank": 1,
+            "start": 25,
+            "end": 29,
+            "text": "7 am"
+          }
+        ],
+        "aspects": {
+          "indoor pool open": "supported"
+        }
+      },
+      "reference": {
+        "evidence": [
+          {
+            "rank": 1,
+            "start": 25,
+            "end": 29,
+            "text": "7 am"
+          }
+        ],
+        "conflicts": [],
+        "duplicates": []
+      }
+    },
+    {
+      "method": "phase1",
+      "id": "case-31",
+      "source": "rental",
+      "split": "test",
+      "category": "partial",
+      "label": "Needs correction",
+      "status": "Insufficient",
+      "score": 48.11515361282092,
+      "accepted": false,
+      "seconds": 0.021113797999987582,
+      "diagnostics": {
+        "conflicts": [],
+        "duplicates": [],
+        "evidence": [],
+        "aspects": {
+          "rental deposit": "partial",
+          "minimum age": "partial"
+        }
+      },
+      "reference": {
+        "evidence": [
+          {
+            "rank": 1,
+            "start": 25,
+            "end": 37,
+            "text": "21 years old"
+          }
+        ],
+        "conflicts": [],
+        "duplicates": []
+      }
+    },
+    {
+      "method": "phase1",
+      "id": "case-32",
+      "source": "rental",
+      "split": "test",
+      "category": "distractor",
+      "label": "Insufficient",
+      "status": "Insufficient",
+      "score": 15.000000000000002,
+      "accepted": false,
+      "seconds": 0.011086828000088644,
+      "diagnostics": {
+        "conflicts": [],
+        "duplicates": [],
+        "evidence": [],
+        "aspects": {
+          "rental deposit": "unsupported"
+        }
+      },
+      "reference": {
+        "evidence": [],
+        "conflicts": [],
+        "duplicates": []
+      }
+    },
+    {
+      "method": "phase1",
+      "id": "case-33",
+      "source": "birdwalk",
+      "split": "test",
+      "category": "answerable",
+      "label": "Sufficient",
+      "status": "Sufficient",
+      "score": 89.77521948812743,
+      "accepted": true,
+      "seconds": 0.016661084000133997,
+      "diagnostics": {
+        "conflicts": [],
+        "duplicates": [],
+        "evidence": [
+          {
+            "rank": 1,
+            "start": 24,
+            "end": 33,
+            "text": "Asha Rana"
+          }
+        ],
+        "aspects": {
+          "Who leads the bird walk": "supported"
+        }
+      },
+      "reference": {
+        "evidence": [
+          {
+            "rank": 1,
+            "start": 24,
+            "end": 33,
+            "text": "Asha Rana"
+          }
+        ],
+        "conflicts": [],
+        "duplicates": []
+      }
+    },
+    {
+      "method": "phase1",
+      "id": "case-34",
+      "source": "badge",
+      "split": "test",
+      "category": "unanswerable",
+      "label": "Insufficient",
+      "status": "Insufficient",
+      "score": 48.76932819455869,
+      "accepted": false,
+      "seconds": 0.015940911000143387,
+      "diagnostics": {
+        "conflicts": [],
+        "duplicates": [],
+        "evidence": [],
+        "aspects": {
+          "Who issues the access badge": "partial"
+        }
+      },
+      "reference": {
+        "evidence": [],
+        "conflicts": [],
+        "duplicates": []
+      }
+    },
+    {
+      "method": "phase1",
+      "id": "case-35",
+      "source": "refund",
+      "split": "test",
+      "category": "paraphrase",
+      "label": "Sufficient",
+      "status": "Insufficient",
+      "score": 44.71623273498716,
+      "accepted": false,
+      "seconds": 0.019524070999977994,
+      "diagnostics": {
+        "conflicts": [],
+        "duplicates": [],
+        "evidence": [],
+        "aspects": {
+          "How long can a buyer wait before returning a purchase": "partial"
+        }
+      },
+      "reference": {
+        "evidence": [
+          {
+            "rank": 1,
+            "start": 43,
+            "end": 56,
+            "text": "fourteen days"
+          }
+        ],
+        "conflicts": [],
+        "duplicates": []
+      }
+    },
+    {
+      "method": "phase1",
+      "id": "case-36",
+      "source": "input-b",
+      "split": "test",
+      "category": "malformed",
+      "label": "Insufficient",
+      "status": "Insufficient",
+      "score": null,
+      "accepted": false,
+      "seconds": 3.130199979750614e-05,
+      "diagnostics": {
+        "conflicts": [],
+        "duplicates": [],
+        "evidence": [],
+        "aspects": {}
+      },
+      "reference": {
+        "evidence": [],
+        "conflicts": [],
+        "duplicates": []
+      }
+    },
+    {
+      "method": "phase1",
+      "id": "case-37",
+      "source": "input-c",
+      "split": "test",
+      "category": "empty",
+      "label": "Insufficient",
+      "status": "Insufficient",
+      "score": null,
+      "accepted": false,
+      "seconds": 1.5270999938366003e-05,
+      "diagnostics": {
+        "conflicts": [],
+        "duplicates": [],
+        "evidence": [],
+        "aspects": {}
+      },
+      "reference": {
+        "evidence": [],
+        "conflicts": [],
+        "duplicates": []
+      }
+    },
+    {
+      "method": "phase1",
+      "id": "case-38",
+      "source": "train",
+      "split": "test",
+      "category": "exact_duplicate",
+      "label": "Sufficient",
+      "status": "Sufficient",
+      "score": 88.6277925591539,
+      "accepted": true,
+      "seconds": 0.027522063000105845,
+      "diagnostics": {
+        "conflicts": [],
+        "duplicates": [
+          [
+            1,
+            2
+          ]
+        ],
+        "evidence": [
+          {
+            "rank": 1,
+            "start": 28,
+            "end": 41,
+            "text": "platform nine"
+          },
+          {
+            "rank": 2,
+            "start": 28,
+            "end": 41,
+            "text": "platform nine"
+          }
+        ],
+        "aspects": {
+          "Which platform serves the night train": "supported"
+        }
+      },
+      "reference": {
+        "evidence": [
+          {
+            "rank": 1,
+            "start": 28,
+            "end": 41,
+            "text": "platform nine"
+          },
+          {
+            "rank": 2,
+            "start": 28,
+            "end": 41,
+            "text": "platform nine"
+          }
+        ],
+        "conflicts": [],
+        "duplicates": [
+          [
+            1,
+            2
+          ]
+        ]
+      }
+    },
+    {
+      "method": "phase1",
+      "id": "case-39",
+      "source": "parcel",
+      "split": "test",
+      "category": "partial",
+      "label": "Needs correction",
+      "status": "Needs correction",
+      "score": 61.27915959202531,
+      "accepted": false,
+      "seconds": 0.01731706099985786,
+      "diagnostics": {
+        "conflicts": [],
+        "duplicates": [],
+        "evidence": [
+          {
+            "rank": 1,
+            "start": 28,
+            "end": 40,
+            "text": "15 kilograms"
+          }
+        ],
+        "aspects": {
+          "parcel weight limit": "supported",
+          "handling charge": "unsupported"
+        }
+      },
+      "reference": {
+        "evidence": [
+          {
+            "rank": 1,
+            "start": 28,
+            "end": 40,
+            "text": "15 kilograms"
+          }
+        ],
+        "conflicts": [],
+        "duplicates": []
+      }
+    },
+    {
+      "method": "phase1",
+      "id": "case-40",
+      "source": "locker",
+      "split": "test",
+      "category": "keyword_stuffing",
+      "label": "Insufficient",
+      "status": "Insufficient",
+      "score": 53.620685605275575,
+      "accepted": false,
+      "seconds": 0.03931142800001908,
+      "diagnostics": {
+        "conflicts": [],
+        "duplicates": [],
+        "evidence": [],
+        "aspects": {
+          "locker deposit": "partial"
+        }
+      },
+      "reference": {
+        "evidence": [],
+        "conflicts": [],
+        "duplicates": []
+      }
+    }
+  ]
+}

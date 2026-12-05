@@ -1,133 +1,80 @@
-from reportlab.lib import colors
-from reportlab.lib.pagesizes import letter
-from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle, HRFlowable
-from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
-from reportlab.lib.units import inch
 from io import BytesIO
-from datetime import datetime
+import json
+from xml.sax.saxutils import escape
+import re
 
-def generate_pdf_report(audit_result, query: str):
-    """
-    Generates a PDF report for the audit result.
-    Returns: BytesIO object containing the PDF data.
-    """
-    buffer = BytesIO()
-    doc = SimpleDocTemplate(buffer, pagesize=letter)
+from reportlab.lib.styles import getSampleStyleSheet
+from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer
+from .answer_generator import extract_evidence
+
+
+def report_json(result):
+    return json.dumps(
+        {**result.data(), "extractive_evidence": extract_evidence(result)},
+        ensure_ascii=False,
+        indent=2,
+        allow_nan=False,
+    )
+
+
+def generate_pdf_report(result):
+    out = BytesIO()
     styles = getSampleStyleSheet()
-    
-    # Custom Styles
-    title_style = ParagraphStyle(
-        'CustomTitle',
-        parent=styles['Heading1'],
-        fontSize=24,
-        textColor=colors.HexColor('#0e1117'),
-        alignment=1, # Center
-        spaceAfter=12
-    )
-    
-    subtitle_style = ParagraphStyle(
-        'CustomSubtitle',
-        parent=styles['Normal'],
-        fontSize=12,
-        textColor=colors.HexColor('#666666'),
-        alignment=1, # Center
-        spaceAfter=24
-    )
-    
-    heading_style = ParagraphStyle(
-        'CustomHeading',
-        parent=styles['Heading2'],
-        fontSize=14,
-        textColor=colors.HexColor('#262730'),
-        spaceBefore=12,
-        spaceAfter=6
-    )
-    
-    body_style = ParagraphStyle(
-        'CustomBody',
-        parent=styles['Normal'],
-        fontSize=10,
-        spaceAfter=6
-    )
-    
     story = []
-    
-    # --- Header ---
-    story.append(Paragraph("RIGOR-AI", title_style))
-    story.append(Paragraph("Retrieval Integrity & Grounding Observation for RAG Systems", subtitle_style))
-    story.append(HRFlowable(width="100%", thickness=1, color=colors.lightgrey))
-    story.append(Spacer(1, 12))
-    
-    # --- Metadata ---
-    timestamp = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
-    story.append(Paragraph(f"<b>Audit Report Generated:</b> {timestamp}", body_style))
-    story.append(Spacer(1, 12))
-    
-    # --- User Query ---
-    story.append(Paragraph("User Query", heading_style))
-    story.append(Paragraph(query, body_style))
-    story.append(Spacer(1, 12))
-    
-    # --- Executive Summary (Score & Status) ---
-    story.append(Paragraph("Executive Summary", heading_style))
-    
-    # Status Color Logic
-    status = audit_result.status
-    if status == "Safe":
-        status_color = colors.green
-    elif status == "Risky":
-        status_color = colors.orange
-    else:
-        status_color = colors.red
-        
-    summary_data = [
-        ["Integrity Score", f"{audit_result.score:.1f} / 100"],
-        ["Assessment", status]
-    ]
-    
-    t = Table(summary_data, colWidths=[2*inch, 4*inch])
-    t.setStyle(TableStyle([
-        ('BACKGROUND', (0, 0), (0, 1), colors.whitesmoke),
-        ('TEXTCOLOR', (0, 0), (-1, -1), colors.black),
-        ('ALIGN', (0, 0), (-1, -1), 'LEFT'),
-        ('FONTNAME', (0, 0), (0, -1), 'Helvetica-Bold'),
-        ('FONTSIZE', (0, 0), (-1, -1), 12),
-        ('BOTTOMPADDING', (0, 0), (-1, -1), 12),
-        ('TEXTCOLOR', (1, 1), (1, 1), status_color), # Status Color
-        ('FONTNAME', (1, 1), (1, 1), 'Helvetica-Bold'),
-    ]))
-    story.append(t)
-    story.append(Spacer(1, 12))
-    
-    # --- Findings ---
-    story.append(Paragraph("Audit Findings", heading_style))
-    
-    # Missing Concepts
-    if audit_result.missing_concepts:
-        missing_text = ", ".join(audit_result.missing_concepts)
-        story.append(Paragraph(f"<b>Missing Concepts:</b> <font color='red'>{missing_text}</font>", body_style))
-    else:
-        story.append(Paragraph("<b>Missing Concepts:</b> <font color='green'>None detected.</font>", body_style))
-        
-    # Redundancy
-    redundancy_val = audit_result.redundancy_score
-    if redundancy_val > 0.1:
-         story.append(Paragraph(f"<b>Redundancy Level:</b> <font color='orange'>Detected (Score: {redundancy_val:.2f})</font>", body_style))
-    else:
-         story.append(Paragraph("<b>Redundancy Level:</b> <font color='green'>Minimal</font>", body_style))
-         
-    story.append(Spacer(1, 12))
-    
-    # --- Recommendations ---
-    story.append(Paragraph("Recommendations", heading_style))
-    tips = audit_result.explanation.get('improvement_tip', "No specific recommendations.")
-    story.append(Paragraph(tips, body_style))
-    
-    # --- AI Summary ---
-    story.append(Spacer(1, 12))
-    story.append(Paragraph("Audit Summary", heading_style))
-    story.append(Paragraph(audit_result.explanation.get('summary', ""), body_style))
-    
-    doc.build(story)
-    buffer.seek(0)
-    return buffer
+
+    def add(text, style="BodyText"):
+        safe = escape(re.sub(r"[\x00-\x08\x0b\x0c\x0e-\x1f]", "", str(text)))
+        story.append(Paragraph(safe, styles[style]))
+
+    add("RIGOR-AI | Evidence audit", "Title")
+    add(result.query, "Heading2")
+    score = "unavailable" if result.score is None else f"{result.score:.1f}/100"
+    add(f"{result.decision} | RIS {score} | {result.mode} | {result.seconds:.3f} s")
+    add(f"Context sufficiency: {result.sufficiency}")
+    add("Components", "Heading2")
+    for key, label in zip(
+        "RCSDX",
+        [
+            "Relevance",
+            "Coverage",
+            "Sufficiency",
+            "Redundancy penalty",
+            "Contradiction penalty",
+        ],
+    ):
+        v = result.metrics[key]
+        add(f"{label}: " + ("unknown" if v is None else f"{v:.3f}"))
+    add("Aspects and supporting evidence", "Heading2")
+    for a in result.aspects:
+        add(f"{a.id} · {a.text} · {a.status}", "Heading3")
+        add(a.reason)
+        for cell in a.matrix:
+            if cell.answer:
+                add(
+                    f"[{cell.chunk}, characters {cell.answer.start}-{cell.answer.end}] {cell.sentence.text}"
+                )
+                add(f"Extracted span: {cell.answer.text}")
+    add("Chunk ranking", "Heading2")
+    for c in sorted(result.chunks, key=lambda c: -c.relevance):
+        add(f"Input {c.rank} [{c.id}] · {c.relevance:.3f} · {c.explanation}")
+    add("Duplicate groups and potential contradictions", "Heading2")
+    for g in result.duplicates:
+        add(f"Representative {g.representative} · {', '.join(g.members)}")
+    for x in result.conflicts:
+        add(
+            f"{x.classification} ({x.score:.3f}): [{x.first.chunk}] {x.first.text} / [{x.second.chunk}] {x.second.text}"
+        )
+    if not result.conflicts and not result.duplicates:
+        add("No groups or conflicts reported by the available checks.")
+    for title, lines in [
+        ("Corrective actions", result.actions),
+        ("Limitations", result.limitations),
+        ("Models used", list(result.models.values()) or ["None"]),
+    ]:
+        add(title, "Heading2")
+        for line in lines:
+            add(line)
+    story.append(Spacer(1, 10))
+    SimpleDocTemplate(out, title="RIGOR-AI evidence audit").build(story)
+    out.seek(0)
+    return out

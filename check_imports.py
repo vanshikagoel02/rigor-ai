@@ -1,15 +1,16 @@
-print("Start Import Check")
-try:
-    print("Importing spacy...")
-    import spacy
-    print("Spacy imported.")
-except Exception as e:
-    print(f"Spacy failed: {e}")
+"""Check the runtime packages used by the active application."""
 
-try:
-    print("Importing sentence_transformers...")
-    from sentence_transformers import SentenceTransformer
-    print("SentenceTransformers imported.")
-except Exception as e:
-    print(f"SentenceTransformers failed: {e}")
-print("End Import Check")
+from importlib import import_module
+
+if __name__ == "__main__":
+    for module in (
+        "numpy",
+        "onnxruntime",
+        "tokenizers",
+        "spacy",
+        "streamlit",
+        "pypdf",
+        "reportlab",
+    ):
+        import_module(module)
+        print(module, "OK")

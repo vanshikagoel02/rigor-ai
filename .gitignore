@@ -23,3 +23,7 @@ build/
 # IDEs
 .vscode/
 .idea/
+
+.venv/
+.pytest_cache/
+.model-cache/
