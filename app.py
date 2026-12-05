@@ -1,228 +1,213 @@
+from io import BytesIO
+import re
+
 import streamlit as st
-import time
+from pypdf import PdfReader
+
 from src.auditor import IntegrityAuditor
-from src.report_generator import generate_pdf_report
-from src.answer_generator import generate_grounded_answer
-from src.text_utils import normalize_inputs
-from utils import visualizers
-from datetime import datetime
+from src.answer_generator import extract_evidence
+from src.models import ModelUnavailable
+from src.report_generator import generate_pdf_report, report_json
 
-# --- Page Config ---
-st.set_page_config(
-    page_title="Retrieval Integrity Auditor",
-    page_icon="🛡️",
-    layout="wide",
-    initial_sidebar_state="collapsed"
-)
 
-# --- Initialize ---
-@st.cache_resource
-def get_auditor():
-    return IntegrityAuditor()
-
-auditor = get_auditor()
-visualizers.apply_custom_css()
-
-# --- Branding ---
-st.markdown("""
-    <div style='text-align: center; margin-bottom: -20px;'>
-        <h3 style='color: #a0a0a0; font-size: 1.2rem; margin-bottom: 0;'>RIGOR-AI</h3>
-        <p style='color: #666; font-size: 0.9rem; margin-top: 0;'>Retrieval Integrity & Grounding Observation for RAG Systems</p>
-    </div>
-""", unsafe_allow_html=True)
-st.title("🛡️ Retrieval Integrity Auditor")
-st.markdown('<p class="subtitle">Audit the quality of your RAG context <i>before</i> generation.</p>', unsafe_allow_html=True)
-
-# --- Demo Data ---
-DEMO_SCENARIO = {
-    "query": "What are the pricing tiers for the API and what are the rate limits?",
-    "chunks": [
-        "The API offers three pricing tiers: Free, Pro, and Enterprise. The Free tier includes 1000 calls per month.",
-        "Pro tier costs $49/month and allows 50,000 calls. Enterprise offers custom limits.",
-        "Rate limits are enforced based on the API key used. 429 errors indicate rate limiting.",
-        "The API offers three pricing tiers: Free, Pro, and Enterprise.",
-        "Apples are nutritious fruits that come in various colors."
-    ]
+EXAMPLES = {
+    "Complete evidence": (
+        "What are the application fee and submission deadline?",
+        "The application fee is 15 euros.\n\nThe submission deadline is 12 June.",
+    ),
+    "Missing detail": (
+        "What are the application fee and submission deadline?",
+        "The application fee is 15 euros.\n\nThe submission deadline will be announced.",
+    ),
+    "Conflicting dates": (
+        "When is the submission deadline?",
+        "The submission deadline is 12 June.\n\nThe submission deadline is 18 June.",
+    ),
 }
-
-# --- Input Section ---
-with st.container():
-    st.markdown('<div class="input-card">', unsafe_allow_html=True)
-    
-    # State Management for Input Source
-    if 'active_source' not in st.session_state:
-        st.session_state.active_source = 'manual' # Default
-        
-    col_demo, col_audit = st.columns([1, 1])
-    
-    with col_demo:
-        if st.button("Load Demo Scenario", use_container_width=True):
-            st.session_state.active_source = 'demo'
-            # Pre-fill manual inputs for visibility (optional but helpful)
-            st.session_state.input_query = DEMO_SCENARIO["query"]
-            st.session_state.input_chunks = "\n\n".join(DEMO_SCENARIO["chunks"])
-            st.rerun()
-
-        if st.session_state.active_source == 'demo':
-            if st.button("Clear Demo / Reset", type="secondary", use_container_width=True):
-                st.session_state.active_source = 'manual'
-                st.session_state.input_query = ""
-                st.session_state.input_chunks = ""
-                st.rerun()
-
-    # File Upload
-    uploaded_file = st.file_uploader("📎 Upload Context File (Optional)", type=['txt', 'md', 'pdf'], help="Upload a document to audit retrieved context automatically")
-    
-    # Logic: Determine Active Data
-    # Priority: Demo (> File -> Manual)
-    # The prompt says: IF demo loaded: use demo. ELSE IF file uploaded: use file. ELSE: manual.
-    
-    final_query = ""
-    final_chunks = []
-    
-    # If file was just uploaded, switch source to file unless demo is explicitly active?
-    # Actually, simpler: check state.
-    
-    if st.session_state.active_source == 'demo':
-        st.info("🔹 Demo Scenario Active. (Clear Demo to use File Upload or Manual Input)")
-        final_query = DEMO_SCENARIO["query"]
-        final_chunks = DEMO_SCENARIO["chunks"]
-        
-        # Display as disabled text areas
-        st.text_area("User Query (Demo)", value=final_query, disabled=True, height=70)
-        st.text_area("Retrieved Chunks (Demo)", value="\n\n".join(final_chunks), disabled=True, height=150)
-        
-    elif uploaded_file:
-        st.session_state.active_source = 'file'
-        # File Processing
+st.set_page_config(page_title="RIGOR-AI · Evidence audit", layout="wide")
+st.title("RIGOR-AI")
+st.caption("Audit retrieved evidence before answering a question.")
+source = st.radio("Context source", ["Example", "Manual", "Upload"], horizontal=True)
+mode = st.sidebar.radio("Audit engine", ["Semantic", "Lexical fallback"])
+rerank = (
+    st.sidebar.checkbox("Use cross-encoder relevance", disabled=mode != "Semantic")
+    and mode == "Semantic"
+)
+st.sidebar.caption(
+    "Semantic mode uses local CPU models. Lexical fallback reports token matches and exact duplicates."
+)
+example = st.selectbox("Scenario", list(EXAMPLES)) if source == "Example" else ""
+initial_q, initial_text = EXAMPLES.get(example, ("", ""))
+key = source + example
+query = st.text_input("Question", value=initial_q, key=key + "q")
+raw = initial_text
+upload_error = None
+if source == "Upload":
+    file = st.file_uploader("Context file", type=["txt", "md", "pdf"])
+    if file:
         try:
-            file_text = ""
-            if uploaded_file.type == "application/pdf":
-                import pypdf
-                pdf_reader = pypdf.PdfReader(uploaded_file)
-                for page in pdf_reader.pages:
-                    extract = page.extract_text()
-                    if extract: file_text += extract + "\n"
+            if file.size > 5 * 1024 * 1024:
+                raise ValueError("Choose a file under 5 MB.")
+            if file.name.lower().endswith(".pdf"):
+                reader = PdfReader(BytesIO(file.getvalue()), strict=False)
+                if len(reader.pages) > 50:
+                    raise ValueError("Choose up to 50 PDF pages.")
+                raw = "\n\n".join(p.extract_text() or "" for p in reader.pages)
             else:
-                file_text = uploaded_file.read().decode("utf-8")
-                
-            # Auto-chunking (paragraphs)
-            raw_file_chunks = [c.strip() for c in file_text.split('\n\n') if c.strip()]
-            
-            if not raw_file_chunks:
-                st.warning("⚠️ File uploaded but no text paragraphs found.")
-            else:
-                st.success(f"✅ File Loaded: {uploaded_file.name} ({len(raw_file_chunks)} chunks). Manual chunks ignored.")
-                final_chunks = raw_file_chunks
-                
-            # Query is still manual
-            final_query = st.text_area("User Query", value=st.session_state.get('input_query', ""), height=70, placeholder="Enter query regarding the file...", key="file_query_input")
-            st.text_area("Retrieved Chunks", value="[Using File Content]", disabled=True, height=100)
-            
-        except Exception as e:
-            st.error(f"Error reading file: {e}")
-            
-    else:
-        st.session_state.active_source = 'manual'
-        # Manual Input
-        final_query = st.text_area("User Query", value=st.session_state.get('input_query', ""), height=70, placeholder="Enter the user prompt here...", key="manual_query_input")
-        chunks_text = st.text_area("Retrieved Chunks (separated by empty lines)", value=st.session_state.get('input_chunks', ""), height=150, placeholder="Chunk 1...\n\nChunk 2...", key="manual_chunks_input")
-        if chunks_text:
-            final_chunks = chunks_text.split('\n\n')
-
-    # Audit Button
-    with col_audit:
-        if st.button("🔍 Run Audit", type="primary", use_container_width=True):
-            # 1. Normalize
-            clean_query, clean_chunks = normalize_inputs(final_query, final_chunks)
-            
-            # 2. Guardrails
-            if not clean_query:
-                st.error("⚠️ User Query cannot be empty.")
-            elif not clean_chunks:
-                st.error("⚠️ No valid chunks found. Please provide context.")
-            else:
-                # 3. Execution
-                with st.spinner("Auditing retrieval integrity..."):
-                    time.sleep(0.5) # UX delay
-                    result = auditor.audit(clean_query, clean_chunks)
-                
-                # --- Audit Results Display ---
-                st.divider()
-                st.subheader("Audit Results")
-                
-                c1, c2 = st.columns([1, 2])
-                with c1:
-                    visualizers.render_status_badge(result.status)
-                    st.write("")
-                    visualizers.plot_integrity_score(result.score, result.status)
-                    
-                with c2:
-                    st.markdown(f"**Summary:** {result.explanation['summary']}")
-                    
-                    # Explainability Tabs
-                    tab1, tab2, tab3 = st.tabs(["Missing", "Redundancy", "Suggestions"])
-                    with tab1:
-                        if result.missing_concepts:
-                            st.error(f"Missing: {', '.join(result.missing_concepts)}")
-                        else:
-                            st.success("No missing concepts detected.")
-                    with tab2:
-                        if result.redundancy_score > 0.1:
-                            st.warning(result.explanation['redundancy_note'])
-                        else:
-                            st.success("Redundancy is low.")
-                    with tab3:
-                        st.info(result.explanation['improvement_tip'])
-                        
-                    # PDF Report
-                    pdf_bytes = generate_pdf_report(result, clean_query)
-                    file_name = f"audit_report_{datetime.now().strftime('%Y%m%d_%H%M%S')}.pdf"
-                    st.download_button("📄 Download Audit Report (PDF)", data=pdf_bytes, file_name=file_name, mime="application/pdf")
-
-                # --- Answer Generation (Optional & Gated) ---
-                # Threshold check: defined in src.answer_generator but checked here for UI flow?
-                # Actually, the requirement says "Answer generation... Gated by integrity score".
-                # We should call it, and if it returns check, display.
-                # Or check score first. The logic is inside generate_grounded_answer too.
-                
-                st.divider()
-                st.subheader("Grounded Answer Generation")
-                
-                # Check threshold locally or let generator handle?
-                # Let's let generator handle and check logical flag.
-                
-                gen_result = generate_grounded_answer(clean_query, clean_chunks, result.relevance_scores, result.score)
-                
-                if gen_result['is_grounded']:
-                    st.success("✅ Integrity sufficient for answer generation.")
-                    st.markdown(f"**Answer:**\n\n{gen_result['answer']}")
-                    st.caption(f"Sources used: {gen_result['sources']}")
-                else:
-                    st.warning("⚠️ Retrieval Integrity too low for confident answer generation.")
-                    st.markdown(f"_{gen_result['answer']}_")
-
-                # --- Chunk Analysis ---
-                st.divider()
-                st.subheader(f"Chunk Analysis ({len(clean_chunks)} chunks)")
-                
-                chunk_cols = st.columns(2)
-                # Compute redundancy flags for UI
-                # (Simple pairwise check matches app logic)
-                from src import metrics
-                processed = []
-                red_flags = []
-                for c in clean_chunks:
-                    is_red = False
-                    for p in processed:
-                        if metrics.compute_jaccard_similarity(c, p) > 0.6:
-                            is_red = True
-                            break
-                    processed.append(c)
-                    red_flags.append(is_red)
-                
-                for i, (chunk, score, is_r) in enumerate(zip(clean_chunks, result.relevance_scores, red_flags)):
-                    with chunk_cols[i % 2]:
-                        visualizers.render_chunk_card(i, chunk, score, is_r)
-
-    st.markdown('</div>', unsafe_allow_html=True)
+                raw = file.getvalue().decode("utf-8-sig")
+            if not raw.strip():
+                raise ValueError(
+                    "No extractable text. Paste text from a searchable document."
+                )
+        except Exception as exc:
+            upload_error = str(exc)
+            st.error("Could not read the context file.")
+            st.text(upload_error)
+    st.caption(
+        "Upload uses document paragraphs as supplied context. Paragraph order supplies the input rank."
+    )
+else:
+    raw = st.text_area(
+        "Context chunks · separate with a blank line",
+        value=initial_text,
+        height=165,
+        key=key + "c",
+    )
+override = st.text_input("Optional aspect override · separate with |", key=key + "a")
+signature = (query, raw, override, mode, rerank, source)
+if st.button("Run audit", type="primary", disabled=upload_error is not None):
+    st.session_state.pop("saved", None)
+    try:
+        if not query.strip() or not raw.strip():
+            raise ValueError("Enter a question and at least one context chunk.")
+        engine_mode = "semantic" if mode == "Semantic" else "lexical"
+        with st.spinner("Checking passages and evidence…"):
+            engine_key = (engine_mode, rerank)
+            if st.session_state.get("engine_key") != engine_key:
+                st.session_state.engine = IntegrityAuditor(engine_mode, rerank)
+                st.session_state.engine_key = engine_key
+            result = st.session_state.engine.audit(
+                query,
+                re.split(r"\n\s*\n", raw),
+                override.split("|") if override.strip() else None,
+            )
+            st.session_state.saved = (
+                signature,
+                result,
+                generate_pdf_report(result).getvalue(),
+                report_json(result),
+            )
+    except (ValueError, ModelUnavailable) as exc:
+        st.error(str(exc))
+saved = st.session_state.get("saved")
+if saved:
+    previous, audit, pdf, report = saved
+    st.divider()
+    if previous != signature:
+        st.info("Inputs have changed. The report below shows the last completed audit.")
+    st.subheader(audit.decision)
+    st.text(audit.query)
+    cards = st.columns(3)
+    cards[0].metric(
+        "Retrieval integrity",
+        "Unavailable" if audit.score is None else f"{audit.score:.1f} / 100",
+    )
+    cards[1].metric(
+        "Supported aspects",
+        f"{sum(a.status == 'supported' for a in audit.aspects)} / {len(audit.aspects)}",
+    )
+    cards[2].metric("Potential conflicts", len(audit.conflicts))
+    st.caption(
+        f"{audit.mode.capitalize()} mode · {audit.seconds:.2f} s · Sufficiency: {audit.sufficiency}"
+    )
+    evidence, quality, details = st.tabs(["Evidence", "Diagnostics", "Run details"])
+    with evidence:
+        rank = {c.id: f"Chunk {c.rank}" for c in audit.chunks}
+        if audit.aspects:
+            st.dataframe(
+                [
+                    {
+                        "Aspect": a.text,
+                        "Coverage": a.status,
+                        "Sources": ", ".join(rank[e.chunk] for e in a.evidence),
+                    }
+                    for a in audit.aspects
+                ]
+            )
+        for a in audit.aspects:
+            with st.expander(f"Inspect {a.id}"):
+                st.text(a.text)
+                st.write(a.reason)
+                for cell in a.matrix:
+                    st.text(
+                        f"{rank[cell.chunk]} · {cell.similarity:.2f} similarity · {cell.status}"
+                    )
+                    if cell.sentence:
+                        st.text(cell.sentence.text)
+                    if cell.answer:
+                        st.text(
+                            f"Extracted [{cell.answer.start}:{cell.answer.end}]: {cell.answer.text}"
+                        )
+        st.subheader("Extractive evidence")
+        extracts = extract_evidence(audit)["passages"]
+        if not extracts:
+            st.write("Evidence release withheld by the audit decision.")
+        for e in extracts:
+            st.text(f"{rank[e['chunk']]} · {e['aspect']} · {e['text']}")
+    with quality:
+        st.table(
+            [
+                {"Metric": name, "Value": "Unknown" if v is None else f"{v:.3f}"}
+                for name, v in zip(
+                    [
+                        "Relevance",
+                        "Coverage",
+                        "Sufficiency",
+                        "Redundancy penalty",
+                        "Contradiction penalty",
+                    ],
+                    audit.metrics.values(),
+                )
+            ]
+        )
+        st.subheader("Chunk relevance")
+        for c in sorted(audit.chunks, key=lambda c: -c.relevance):
+            with st.expander(f"Chunk {c.rank} · {c.relevance:.2f}"):
+                st.text(c.text)
+                st.text(
+                    f"{c.id} · cosine {c.cosine} · cross-encoder logit {c.cross_logit}"
+                )
+                st.write(c.explanation)
+        st.subheader("Duplicate groups")
+        for g in audit.duplicates:
+            st.text(
+                f"Keep {rank[g.representative]} · Group: {', '.join(rank[id_] for id_ in g.members)}"
+            )
+        if not audit.duplicates:
+            st.write("No group reported.")
+        st.subheader("Potential contradictions")
+        for pair in audit.conflicts:
+            st.warning(
+                f"{rank[pair.first.chunk]} / {rank[pair.second.chunk]} · NLI score {pair.score:.3f}"
+            )
+            st.text(pair.first.text)
+            st.text(pair.second.text)
+        if not audit.conflicts:
+            st.write("No conflict reported.")
+        st.subheader("Corrective actions")
+        for action in audit.actions:
+            st.text(action)
+        if not audit.actions:
+            st.write("No correction requested.")
+    with details:
+        st.json(audit.models)
+        for line in audit.limitations:
+            st.write(line)
+        st.caption(
+            "Similarity and RIS are heuristic scores. Inspect the source spans when making a decision."
+        )
+    left, right = st.columns(2)
+    left.download_button("Download PDF", pdf, "rigor-audit.pdf", "application/pdf")
+    right.download_button(
+        "Download JSON", report, "rigor-audit.json", "application/json"
+    )

@@ -1,9 +1,16 @@
-import pydantic
-import spacy
-import sentence_transformers
-import sys
+from importlib.metadata import version
+import platform
 
-print(f"Python: {sys.version}")
-print(f"Pydantic: {pydantic.VERSION}")
-print(f"Spacy: {spacy.__version__}")
-print(f"Sentence Transformers: {sentence_transformers.__version__}")
+if __name__ == "__main__":
+    print("Python", platform.python_version())
+    for package in (
+        "numpy",
+        "onnxruntime",
+        "tokenizers",
+        "spacy",
+        "en-core-web-sm",
+        "streamlit",
+        "pypdf",
+        "reportlab",
+    ):
+        print(package, version(package))
