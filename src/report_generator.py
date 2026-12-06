@@ -17,7 +17,7 @@ def report_json(result):
     )
 
 
-def generate_pdf_report(result):
+def generate_pdf_report(result, retrieval=None):
     out = BytesIO()
     styles = getSampleStyleSheet()
     story = []
@@ -31,6 +31,21 @@ def generate_pdf_report(result):
     score = "unavailable" if result.score is None else f"{result.score:.1f}/100"
     add(f"{result.decision} | RIS {score} | {result.mode} | {result.seconds:.3f} s")
     add(f"Context sufficiency: {result.sufficiency}")
+    if retrieval:
+        add("Knowledge base retrieval", "Heading2")
+        add(
+            f"{retrieval['kb_name']} · revision {retrieval['version']} · {retrieval['effective_strategy']}"
+        )
+        for row in retrieval["candidates"]:
+            if row["final_rank"]:
+                add(f"Rank {row['final_rank']} [{row['chunk']}] {row['location']}")
+                add(
+                    f"BM25 {row['bm25']} · cosine {row['cosine']} · RRF {row['rrf']} · reranker logit {row['logit']}"
+                )
+        for e in retrieval["source_evidence"]:
+            add(
+                f"{e['aspect']}: [{e['chunk']}] {e['filename']}, characters {e['start']}-{e['end']}: {e['original']}"
+            )
     add("Components", "Heading2")
     for key, label in zip(
         "RCSDX",

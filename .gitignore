@@ -27,3 +27,8 @@ build/
 .venv/
 .pytest_cache/
 .model-cache/
+.rigor-ai/
+*.sqlite3
+*.sqlite3-wal
+*.sqlite3-shm
+wheelhouse/

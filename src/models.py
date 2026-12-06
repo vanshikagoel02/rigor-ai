@@ -3,6 +3,7 @@
 from collections import OrderedDict
 from functools import cached_property
 import json
+import os
 from time import perf_counter
 
 import numpy as np
@@ -23,8 +24,11 @@ class Graph:
         options = ort.SessionOptions()
         options.intra_op_num_threads = 2
         options.inter_op_num_threads = 1
+        provider = os.getenv("RIGOR_PROVIDER", "CPUExecutionProvider")
+        if provider not in ort.get_available_providers():
+            raise ValueError(f"Unavailable ONNX provider: {provider}")
         self.session = ort.InferenceSession(
-            str(folder / "model.onnx"), options, providers=["CPUExecutionProvider"]
+            str(folder / "model.onnx"), options, providers=[provider]
         )
         self.tokenizer = Tokenizer.from_file(str(folder / "tokenizer.json"))
         self.tokenizer.no_padding()
@@ -34,9 +38,9 @@ class Graph:
         self.limit = 256 if role == "encoder" else 512
         self.inputs = [x.name for x in self.session.get_inputs()]
 
-    def batches(self, texts):
-        for i in range(0, len(texts), 8):
-            encs = self.tokenizer.encode_batch(texts[i : i + 8])
+    def batches(self, texts, batch_size=8):
+        for i in range(0, len(texts), batch_size):
+            encs = self.tokenizer.encode_batch(texts[i : i + batch_size])
             width = max(len(e.ids) for e in encs)
             if width > self.limit:
                 raise ValueError(
@@ -111,11 +115,11 @@ class Models:
             for key in sorted(self.used)
         }
 
-    def encode(self, texts):
+    def encode(self, texts, batch_size=8):
         graph = self.graph("encoder")
         missing = [s for s in dict.fromkeys(texts) if s not in self.cache]
         cursor = 0
-        for enc, data, out in graph.batches(missing):
+        for enc, data, out in graph.batches(missing, batch_size):
             hidden = out["last_hidden_state"]
             mask = data["attention_mask"][:, :, None]
             vectors = (hidden * mask).sum(axis=1) / mask.sum(axis=1)

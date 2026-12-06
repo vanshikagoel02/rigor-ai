@@ -6,7 +6,8 @@ from pypdf import PdfReader
 
 from src.auditor import IntegrityAuditor
 from src.answer_generator import extract_evidence
-from src.models import ModelUnavailable
+from src.models import ModelUnavailable, Models
+from src.retrieval.workspace import render as render_workspace
 from src.report_generator import generate_pdf_report, report_json
 
 
@@ -24,87 +25,9 @@ EXAMPLES = {
         "The submission deadline is 12 June.\n\nThe submission deadline is 18 June.",
     ),
 }
-st.set_page_config(page_title="RIGOR-AI · Evidence audit", layout="wide")
-st.title("RIGOR-AI")
-st.caption("Audit retrieved evidence before answering a question.")
-source = st.radio("Context source", ["Example", "Manual", "Upload"], horizontal=True)
-mode = st.sidebar.radio("Audit engine", ["Semantic", "Lexical fallback"])
-rerank = (
-    st.sidebar.checkbox("Use cross-encoder relevance", disabled=mode != "Semantic")
-    and mode == "Semantic"
-)
-st.sidebar.caption(
-    "Semantic mode uses local CPU models. Lexical fallback reports token matches and exact duplicates."
-)
-example = st.selectbox("Scenario", list(EXAMPLES)) if source == "Example" else ""
-initial_q, initial_text = EXAMPLES.get(example, ("", ""))
-key = source + example
-query = st.text_input("Question", value=initial_q, key=key + "q")
-raw = initial_text
-upload_error = None
-if source == "Upload":
-    file = st.file_uploader("Context file", type=["txt", "md", "pdf"])
-    if file:
-        try:
-            if file.size > 5 * 1024 * 1024:
-                raise ValueError("Choose a file under 5 MB.")
-            if file.name.lower().endswith(".pdf"):
-                reader = PdfReader(BytesIO(file.getvalue()), strict=False)
-                if len(reader.pages) > 50:
-                    raise ValueError("Choose up to 50 PDF pages.")
-                raw = "\n\n".join(p.extract_text() or "" for p in reader.pages)
-            else:
-                raw = file.getvalue().decode("utf-8-sig")
-            if not raw.strip():
-                raise ValueError(
-                    "No extractable text. Paste text from a searchable document."
-                )
-        except Exception as exc:
-            upload_error = str(exc)
-            st.error("Could not read the context file.")
-            st.text(upload_error)
-    st.caption(
-        "Upload uses document paragraphs as supplied context. Paragraph order supplies the input rank."
-    )
-else:
-    raw = st.text_area(
-        "Context chunks · separate with a blank line",
-        value=initial_text,
-        height=165,
-        key=key + "c",
-    )
-override = st.text_input("Optional aspect override · separate with |", key=key + "a")
-signature = (query, raw, override, mode, rerank, source)
-if st.button("Run audit", type="primary", disabled=upload_error is not None):
-    st.session_state.pop("saved", None)
-    try:
-        if not query.strip() or not raw.strip():
-            raise ValueError("Enter a question and at least one context chunk.")
-        engine_mode = "semantic" if mode == "Semantic" else "lexical"
-        with st.spinner("Checking passages and evidence…"):
-            engine_key = (engine_mode, rerank)
-            if st.session_state.get("engine_key") != engine_key:
-                st.session_state.engine = IntegrityAuditor(engine_mode, rerank)
-                st.session_state.engine_key = engine_key
-            result = st.session_state.engine.audit(
-                query,
-                re.split(r"\n\s*\n", raw),
-                override.split("|") if override.strip() else None,
-            )
-            st.session_state.saved = (
-                signature,
-                result,
-                generate_pdf_report(result).getvalue(),
-                report_json(result),
-            )
-    except (ValueError, ModelUnavailable) as exc:
-        st.error(str(exc))
-saved = st.session_state.get("saved")
-if saved:
-    previous, audit, pdf, report = saved
-    st.divider()
-    if previous != signature:
-        st.info("Inputs have changed. The report below shows the last completed audit.")
+
+
+def render_audit(audit, pdf, report):
     st.subheader(audit.decision)
     st.text(audit.query)
     cards = st.columns(3)
@@ -211,3 +134,101 @@ if saved:
     right.download_button(
         "Download JSON", report, "rigor-audit.json", "application/json"
     )
+
+
+st.set_page_config(page_title="RIGOR-AI · Evidence audit", layout="wide")
+st.title("RIGOR-AI")
+st.caption("Audit retrieved evidence before answering a question.")
+workspace = st.sidebar.selectbox(
+    "Workspace", ["External retrieval audit", "Knowledge base retrieval"]
+)
+if "shared_models" not in st.session_state:
+    st.session_state.shared_models = Models()
+if workspace == "Knowledge base retrieval":
+    try:
+        render_workspace(st.session_state.shared_models, render_audit)
+    except (ValueError, ModelUnavailable, OSError) as exc:
+        st.error("Could not complete this operation.")
+        st.text(str(exc))
+    st.stop()
+source = st.radio("Context source", ["Example", "Manual", "Upload"], horizontal=True)
+mode = st.sidebar.radio("Audit engine", ["Semantic", "Lexical fallback"])
+rerank = (
+    st.sidebar.checkbox("Use cross-encoder relevance", disabled=mode != "Semantic")
+    and mode == "Semantic"
+)
+st.sidebar.caption(
+    "Semantic mode uses local CPU models. Lexical fallback reports token matches and exact duplicates."
+)
+example = st.selectbox("Scenario", list(EXAMPLES)) if source == "Example" else ""
+initial_q, initial_text = EXAMPLES.get(example, ("", ""))
+key = source + example
+query = st.text_input("Question", value=initial_q, key=key + "q")
+raw = initial_text
+upload_error = None
+if source == "Upload":
+    file = st.file_uploader("Context file", type=["txt", "md", "pdf"])
+    if file:
+        try:
+            if file.size > 5 * 1024 * 1024:
+                raise ValueError("Choose a file under 5 MB.")
+            if file.name.lower().endswith(".pdf"):
+                reader = PdfReader(BytesIO(file.getvalue()), strict=False)
+                if len(reader.pages) > 50:
+                    raise ValueError("Choose up to 50 PDF pages.")
+                raw = "\n\n".join(p.extract_text() or "" for p in reader.pages)
+            else:
+                raw = file.getvalue().decode("utf-8-sig")
+            if not raw.strip():
+                raise ValueError(
+                    "No extractable text. Paste text from a searchable document."
+                )
+        except Exception as exc:
+            upload_error = str(exc)
+            st.error("Could not read the context file.")
+            st.text(upload_error)
+    st.caption(
+        "Upload uses document paragraphs as supplied context. Paragraph order supplies the input rank."
+    )
+else:
+    raw = st.text_area(
+        "Context chunks · separate with a blank line",
+        value=initial_text,
+        height=165,
+        key=key + "c",
+    )
+override = st.text_input("Optional aspect override · separate with |", key=key + "a")
+signature = (query, raw, override, mode, rerank, source)
+if st.button("Run audit", type="primary", disabled=upload_error is not None):
+    st.session_state.pop("saved", None)
+    try:
+        if not query.strip() or not raw.strip():
+            raise ValueError("Enter a question and at least one context chunk.")
+        engine_mode = "semantic" if mode == "Semantic" else "lexical"
+        with st.spinner("Checking passages and evidence…"):
+            engine_key = (engine_mode, rerank)
+            if st.session_state.get("engine_key") != engine_key:
+                st.session_state.engine = IntegrityAuditor(
+                    engine_mode, rerank, models=st.session_state.shared_models
+                )
+                st.session_state.engine_key = engine_key
+            result = st.session_state.engine.audit(
+                query,
+                re.split(r"\n\s*\n", raw),
+                override.split("|") if override.strip() else None,
+            )
+            st.session_state.saved = (
+                signature,
+                result,
+                generate_pdf_report(result).getvalue(),
+                report_json(result),
+            )
+    except (ValueError, ModelUnavailable) as exc:
+        st.error(str(exc))
+saved = st.session_state.get("saved")
+if saved:
+    previous, audit, pdf, report = saved
+    st.divider()
+    if previous != signature:
+        st.info("Inputs have changed. The report below shows the last completed audit.")
+    render_audit(audit, pdf, report)
