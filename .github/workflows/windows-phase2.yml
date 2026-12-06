@@ -1,0 +1,23 @@
+name: Windows Phase 2 verification
+on:
+  push:
+    branches: ["rigor-v2/phase-2-retrieval"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          architecture: x64
+      - name: Install and verify real models
+        shell: cmd
+        run: setup_windows.cmd
+      - name: Run application and retrieval tests
+        shell: pwsh
+        run: .\.venv\Scripts\python.exe -m pytest -q

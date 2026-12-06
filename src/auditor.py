@@ -3,7 +3,7 @@ import hashlib
 from time import perf_counter
 
 from .config import load_policy
-from .schemas import Audit, Chunk
+from .schemas import Audit, Chunk, SourcedText
 from .models import Models
 from .intelligence import aspects, coverage, relevance, relations, scoring
 from .explainer import recommendations
@@ -30,6 +30,12 @@ class IntegrityAuditor:
         load_start = model.load_seconds if model else 0
         q = query.strip() if isinstance(query, str) else ""
         result = Audit(q, self.mode, policy=asdict(p))
+        sources = {}
+        if isinstance(chunks, (list, tuple)) and chunks and all(isinstance(c, SourcedText) for c in chunks):
+            if len({c.id for c in chunks}) != len(chunks):
+                raise ValueError("Duplicate source identifiers.")
+            sources = dict(enumerate(chunks, 1))
+            chunks = [c.text for c in chunks]
         if not isinstance(chunks, (list, tuple)) or any(
             not isinstance(c, str) for c in chunks
         ):
@@ -44,6 +50,10 @@ class IntegrityAuditor:
             seen = {}
             for i, text in enumerate(chunks, 1):
                 if not text.strip():
+                    continue
+                if i in sources:
+                    c=sources[i]
+                    result.chunks.append(Chunk(c.id,i,text,source=c.source))
                     continue
                 key = hashlib.sha256(text.encode()).hexdigest()[:16]
                 seen[key] = seen.get(key, 0) + 1

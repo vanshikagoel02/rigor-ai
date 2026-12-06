@@ -9,6 +9,13 @@ class Span:
     text: str
 
 
+@dataclass(frozen=True)
+class SourcedText:
+    id: str
+    text: str
+    source: dict
+
+
 @dataclass
 class Chunk:
     id: str
@@ -19,6 +26,7 @@ class Chunk:
     relevance: float = 0
     explanation: str = ""
     evidence: list[Span] = field(default_factory=list)
+    source: dict = field(default_factory=dict)
 
 
 @dataclass
