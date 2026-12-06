@@ -1,10 +1,11 @@
 import re
+
 import numpy as np
 
-from .scope import separate
+from ..schemas import Aspect, Cell, Span
 from .aspects import aspect_question
 from .relevance import lexical, tokens
-from ..schemas import Aspect, Cell, Span
+from .scope import explicit_field_mismatch, separate
 
 
 def sentences(chunks, models):
@@ -41,7 +42,9 @@ def assess(query, names, chunks, spans, models, policy, *, manual=False):
         shortlist = [
             int(i)
             for i in np.argsort(-row, kind="stable")[: policy.candidates]
-            if row[i] >= policy.topic and not separate(query, texts[i])
+            if row[i] >= policy.topic
+            and not separate(query, texts[i])
+            and (not models or not explicit_field_mismatch(name, texts[i], models))
         ]
         question = aspect_question(
             query, name, use_original=len(names) == 1 and not manual

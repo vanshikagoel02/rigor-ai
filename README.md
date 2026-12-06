@@ -2,7 +2,25 @@
 
 RIGOR-AI retrieves passages from a local document collection and checks whether they contain the evidence needed to answer a question. Each result carries its document, page or heading, and character offsets. You can also audit passages supplied by an external RAG system.
 
-## Run Phase 2 on Windows
+## Run Phase 3 on Windows
+
+The **Correction Studio** searches for missing evidence, compares the new context against the previous audit, and records the reason for accepting or rejecting it. It uses the same local CPU models as the document retrieval workspace.
+
+From your working Phase 2 checkout in PowerShell, fetch the new branch explicitly. This also works if the original clone used `--single-branch`.
+
+```powershell
+git fetch origin refs/heads/rigor-v2/phase-3-corrective-retrieval:refs/remotes/origin/rigor-v2/phase-3-corrective-retrieval
+git switch --track origin/rigor-v2/phase-3-corrective-retrieval
+.\setup_windows.cmd
+.\.venv\Scripts\python.exe -m streamlit run app.py
+```
+
+For a fresh checkout use `git clone --branch rigor-v2/phase-3-corrective-retrieval --single-branch https://github.com/vanshikagoel02/rigor-ai.git rigor-ai-phase3`, then `cd rigor-ai-phase3` and run the last two commands. Install Git and 64-bit Python 3.12 first. Setup reuses a compatible environment and cached models, installs plotting dependencies, checks the installation, and exercises both verification scripts. Wait for the Phase 3 **PASS** line before launching. On subsequent launches run the final command in the project folder.
+
+Open the local address printed by Streamlit, usually http://localhost:8501. Choose **Correction Studio → Symposium demo → Scholarship gaps → Run targeted correction**. Expand **Action timeline** to inspect both targeted searches and **Evidence** for source citations. The other pathways accept indexed personal documents or supplied passages. [Methods and limits](docs/phase3.md) · [Six symposium demonstrations](demo/correction/README.md) · [Benchmark results](evaluation/results/phase3/benchmark_summary.md)
+
+## Earlier Phase 2 checkout
+
 
 Install Git and **64-bit Python 3.12**. From PowerShell in a parent directory, run these commands. The new folder keeps any previous checkout and virtual environment separate.
 

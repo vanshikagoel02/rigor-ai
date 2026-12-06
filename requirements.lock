@@ -86,3 +86,11 @@ wasabi==1.1.3
 watchdog==6.0.0 ; sys_platform != 'darwin'
 weasel==0.4.3
 wrapt==2.5.2
+
+# Phase 3 research figures
+contourpy==1.4.0
+cycler==0.12.1
+fonttools==4.69.1
+kiwisolver==1.5.1
+matplotlib==3.10.3
+pyparsing==3.3.3

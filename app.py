@@ -140,10 +140,19 @@ st.set_page_config(page_title="RIGOR-AI · Evidence audit", layout="wide")
 st.title("RIGOR-AI")
 st.caption("Audit retrieved evidence before answering a question.")
 workspace = st.sidebar.selectbox(
-    "Workspace", ["External retrieval audit", "Knowledge base retrieval"]
+    "Workspace",
+    ["External retrieval audit", "Knowledge base retrieval", "Correction Studio"],
 )
 if "shared_models" not in st.session_state:
     st.session_state.shared_models = Models()
+if workspace == "Correction Studio":
+    from src.correction.studio import render
+
+    try:
+        render(st.session_state.shared_models)
+    except (ValueError, ModelUnavailable, OSError) as exc:
+        st.error(str(exc))
+    st.stop()
 if workspace == "Knowledge base retrieval":
     try:
         render_workspace(st.session_state.shared_models, render_audit)

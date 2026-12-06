@@ -1,9 +1,10 @@
-from itertools import combinations
 import re
+from itertools import combinations
+
 import numpy as np
 
-from .scope import separate
-from ..schemas import DuplicateGroup, Conflict
+from ..schemas import Conflict, DuplicateGroup
+from .scope import separate, subject_head
 
 
 def normalized(text):
@@ -72,6 +73,16 @@ def different_scope(a, b, models):
             and e.root.dep_ in {"nsubj", "nsubjpass", "poss", "compound"}
         }
 
+    # Related records can describe different properties of the same named entity.
+    left, right = models.parse(a), models.parse(b)
+    heads = [subject_head(x) for x in (left, right)]
+    shared = {t.lower_ for t in left if t.pos_ == "PROPN"} & {
+        t.lower_ for t in right if t.pos_ == "PROPN"
+    }
+    if shared and all(heads) and heads[0] != heads[1]:
+        vec = models.encode(heads)
+        if float(vec[0] @ vec[1]) < 0.55:
+            return True
     x, y = subjects(a), subjects(b)
     return bool(x and y and x.isdisjoint(y))
 
