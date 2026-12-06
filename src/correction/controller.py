@@ -178,6 +178,14 @@ def correct(
             attempt.times["Candidate assessment"] = perf_counter() - t
             t = perf_counter()
             result.candidates_reviewed += len(set(pool) - set(selected))
+            if inspected.chunks and inspected.metrics["X"] is None:
+                # Dropping unchecked pairs could make a smaller context appear safe.
+                attempt.model_status = "Uncertain assessment"
+                attempt.reason = (
+                    "The pooled evidence exceeded the contradiction assessment budget."
+                )
+                result.stop = Stop.UNCERTAIN
+                break
             findings = investigate(inspected, cfg)
             result.conflicts = current_conflicts(result.conflicts, findings)
             attempt.conflicts = findings
@@ -229,7 +237,11 @@ def correct(
             result.stop = Stop.ERROR
             break
     result.decision = result.final.decision
-    if blocked(result.conflicts) or result.stop in (Stop.ERROR, Stop.AMBIGUOUS):
+    if blocked(result.conflicts) or result.stop in (
+        Stop.ERROR,
+        Stop.AMBIGUOUS,
+        Stop.UNCERTAIN,
+    ):
         result.decision = CORRECT if result.final.chunks else INSUFFICIENT
     result.tokens = sum(sizes[k] for k in selected)
     result.recovered = sorted(supported(result.final) - supported(base))

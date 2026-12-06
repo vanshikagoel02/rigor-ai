@@ -306,3 +306,34 @@ def test_studio_and_stale_export(tmp_path, monkeypatch):
         "Another query?"
     ).run()
     assert not a.get("download_button")
+
+
+@pytest.mark.models
+def test_unchecked_conflicts_cannot_be_removed_to_force_release(models, monkeypatch):
+    from src.auditor import IntegrityAuditor
+
+    q = "What are the application fee and submission deadline?"
+    seed = external_passages(["The application fee is 15 euros."])
+    more = external_passages(["The submission deadline is 12 June."])
+    original = IntegrityAuditor.audit
+
+    def limited(self, query, parts, *args, **kwargs):
+        value = original(self, query, parts, *args, **kwargs)
+        if len(parts) > 1:
+            value.metrics["X"] = None
+            value.score = None
+        return value
+
+    class Provider:
+        def search(self, *args):
+            return more, {}
+
+    monkeypatch.setattr(IntegrityAuditor, "audit", limited)
+    r = correct(q, models, provider=Provider(), initial=seed)
+    assert (
+        r.stop == Stop.UNCERTAIN and r.final is r.initial and r.decision != "Sufficient"
+    )
+    assert (
+        not r.attempts[0].accepted
+        and r.attempts[0].model_status == "Uncertain assessment"
+    )

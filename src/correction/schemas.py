@@ -41,6 +41,7 @@ class Stop(StrEnum):
     BUDGET = "Retrieval budget reached"
     EXTERNAL = "Additional documents require retrieval access"
     AMBIGUOUS = "Clarification required"
+    UNCERTAIN = "Conflict assessment incomplete"
     ERROR = "Assessment or retrieval failed"
 
 
