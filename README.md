@@ -1,24 +1,23 @@
 # RIGOR-AI
 
-RIGOR-AI audits a question and its retrieved passages before a RAG application answers. Phase 1 reports which parts of the question have extractable evidence, cites the exact source text, and withholds evidence release when the passages are insufficient or conflict. It works locally on CPU.
+RIGOR-AI retrieves passages from a local document collection and checks whether they contain the evidence needed to answer a question. Each result carries its document, page or heading, and character offsets. You can also audit passages supplied by an external RAG system.
 
-## Run on Windows
+## Run Phase 2 on Windows
 
-Use 64-bit Python 3.12 and Git. Open PowerShell in the directory where you want the project. The commands invoke the virtual environment directly.
+Install Git and **64-bit Python 3.12**. From PowerShell in a parent directory, run these commands. The new folder keeps any previous checkout and virtual environment separate.
 
 ```powershell
-git clone --branch rigor-v2/phase-1-intelligence https://github.com/vanshikagoel02/rigor-ai.git
-cd rigor-ai
-py -3.12 -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements.lock -r requirements-parser.txt
-.\.venv\Scripts\python.exe -m scripts.setup_models --reranker
-.\.venv\Scripts\python.exe verify_backend.py
+git clone --branch rigor-v2/phase-2-retrieval --single-branch https://github.com/vanshikagoel02/rigor-ai.git rigor-ai-phase2
+cd rigor-ai-phase2
+.\setup_windows.cmd
 .\.venv\Scripts\python.exe -m streamlit run app.py
 ```
 
-Open the local address printed by Streamlit, normally http://localhost:8501. If you already have a checkout, use a separate folder for the clone so that local edits are preserved.
+Wait for the real-model smoke check to print **PASS** before launching. Open the address printed by Streamlit, normally http://localhost:8501. For subsequent launches, run just the last command from this folder. If this branch is already checked out, start with `setup_windows.cmd` in its repository root. The installer locates its dependency files, reuses a compatible existing environment, creates one when needed, checks installed dependencies, downloads the four pinned ONNX models (about 300 MiB), and exercises indexing, retrieval, reranking, citations and the conflict gate. Allow internet access during initial setup.
 
-The setup downloads revision-pinned ONNX graphs, tokenizers and configuration files. All four model directories total about 300 MiB. The reranker is optional in the application. Install it to run the full test suite. The setup validates graph SHA-256 hashes and can be rerun after an interrupted download.
+For the retrieval demo select **Knowledge base retrieval** in the sidebar. Create a knowledge base, choose **Load sample documents**, set **Passages to audit** to **2**, and ask **What are the application fee and submission deadline?** Inspect the two cited sources. The [demo guide](demo/queries.md) includes a paraphrase and a conflicting-price example.
+
+The local database defaults to `~/.rigor-ai/knowledge.sqlite3`. Set `RIGOR_DATA` to select another directory before launching. Sources and embeddings persist across restarts. Uploads support searchable PDF, DOCX, TXT and Markdown. The external audit workspace continues to accept manual chunks and its original inputs.
 
 ### Offline use
 
@@ -39,7 +38,7 @@ For a fresh offline Windows PC, download wheels on an online **Windows x64 machi
 
 The semantic engine reports a setup error for missing models. Select **Lexical fallback** explicitly for token overlap and exact duplicate inspection. This mode cannot release an answer and reports unknown semantic metrics.
 
-## Try the demo
+## Try the external audit demo
 
 1. Select **Example → Complete evidence** and run the audit. Inspect the fee and deadline rows, the source sentences, and the extracted character offsets.
 2. Switch to **Missing detail**, run again, and inspect the missing deadline. Add an explicit date in the editable text field and rerun.
@@ -48,6 +47,8 @@ The semantic engine reports a setup error for missing models. Select **Lexical f
 5. Download the PDF for a readable audit or the JSON for the complete evidence matrix, original chunks, rank, offsets, policy, models and decisions. Editing an input marks the displayed previous result until the next audit.
 
 ## Reproduce verification and evaluation
+
+Run `.\.venv\Scripts\python.exe -m evaluation.retrieval_benchmark --output evaluation/results/local-retrieval` for the controlled retrieval comparison. The [Phase 2 methods](docs/phase2.md) cover the public experiment, interpretation and limitations. [Saved retrieval benchmark](evaluation/results/retrieval/benchmark_summary.md).
 
 ```powershell
 .\.venv\Scripts\python.exe -m pytest -q
@@ -66,10 +67,11 @@ The benchmark contains 40 authored English regression cases in disjoint source g
 | src/config.py, src/model_manifest.json, src/models.py | Decision settings, pinned assets, local batched model inference |
 | src/intelligence/ | Relevance, aspect extraction, evidence coverage, scope checks, duplicates, contradictions, sufficiency and scoring |
 | src/answer_generator.py, src/explainer.py, src/report_generator.py | Cited extracts, failure-specific recommendations, JSON/PDF reports |
+| src/retrieval/ | Ingestion, token-aware chunking, SQLite storage, four search methods, source maps and the Streamlit retrieval workspace |
 | src/baseline/ | Original lexical implementation with a package-local import |
 | evaluation/ | Fixed reference labels, benchmark runner and saved results |
 | tests/, scripts/setup_models.py | Contract, UI, real-model tests and offline setup |
 
 ### Attribution
 
-The original DataForge – IIT Roorkee 2026 hackathon prototype is preserved at [d3a2b9c](https://github.com/vanshikagoel02/rigor-ai/tree/d3a2b9cbffecad6016782583716b125b961f2d8a). Its README credits shreyagoel1801, and the repository history records Vanshika Goel. This branch extends the team prototype with a Phase 1 evidence audit and regression study. Model authors and related research are credited in the methods. Source indexing, corrective retrieval, generative answering and claim verification are future phases.
+The original DataForge – IIT Roorkee 2026 hackathon prototype is preserved at [d3a2b9c](https://github.com/vanshikagoel02/rigor-ai/tree/d3a2b9cbffecad6016782583716b125b961f2d8a). Its README credits shreyagoel1801, and the repository history records Vanshika Goel. Phase 1 added evidence auditing and a regression study. Phase 2 adds document retrieval, provenance and retrieval benchmarking. Model authors and related research are credited in the methods. Corrective retrieval, generative answering and claim verification remain future phases.

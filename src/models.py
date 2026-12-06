@@ -24,7 +24,7 @@ class Graph:
         options = ort.SessionOptions()
         options.intra_op_num_threads = 2
         options.inter_op_num_threads = 1
-        provider=os.getenv("RIGOR_PROVIDER","CPUExecutionProvider")
+        provider = os.getenv("RIGOR_PROVIDER", "CPUExecutionProvider")
         if provider not in ort.get_available_providers():
             raise ValueError(f"Unavailable ONNX provider: {provider}")
         self.session = ort.InferenceSession(
@@ -119,7 +119,7 @@ class Models:
         graph = self.graph("encoder")
         missing = [s for s in dict.fromkeys(texts) if s not in self.cache]
         cursor = 0
-        for enc, data, out in graph.batches(missing,batch_size):
+        for enc, data, out in graph.batches(missing, batch_size):
             hidden = out["last_hidden_state"]
             mask = data["attention_mask"][:, :, None]
             vectors = (hidden * mask).sum(axis=1) / mask.sum(axis=1)

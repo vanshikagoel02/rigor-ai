@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE svg
+  PUBLIC '-//W3C//DTD SVG 1.0//EN'
+  'http://www.w3.org/TR/2001/REC-SVG-20010904/DTD/svg10.dtd'>
+<svg width="510" height="160" preserveAspectRatio="xMinYMin meet" viewBox="0 0 510 160" xmlns="http://www.w3.org/2000/svg" version="1.0" fill-rule="evenodd" xmlns:xlink="http://www.w3.org/1999/xlink">
+	<title>...</title>
+	<desc>...</desc>
+	<clipPath id="clip">
+		<rect x="0" y="0" width="510" height="160"/>
+	</clipPath>
+	<g id="group" transform="scale(1,-1) translate(0,-160)" style="clip-path: url(#clip)">
+		<g transform="">
+			<text x="10" y="138" style="font-family: Times-Roman; font-size: 13px;fill: rgb(0%,0%,0%); stroke:none;" transform="translate(0,276) scale(1,-1)">Evidence aspect recall at 3 · test</text>
+			<text x="10" y="112" style="font-family: Times-Roman; font-size: 9px;fill: rgb(0%,0%,0%); stroke:none;" transform="translate(0,224) scale(1,-1)">BM25</text>
+			<rect x="130" y="110" width="262.5" height="12" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(13%,36%,46%); fill-rule: evenodd;"/>
+			<text x="440" y="112" style="font-family: Times-Roman; font-size: 9px;fill: rgb(0%,0%,0%); stroke:none;" transform="translate(0,224) scale(1,-1)">0.875</text>
+			<text x="10" y="88" style="font-family: Times-Roman; font-size: 9px;fill: rgb(0%,0%,0%); stroke:none;" transform="translate(0,176) scale(1,-1)">Dense</text>
+			<rect x="130" y="86" width="300.0" height="12" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(13%,36%,46%); fill-rule: evenodd;"/>
+			<text x="440" y="88" style="font-family: Times-Roman; font-size: 9px;fill: rgb(0%,0%,0%); stroke:none;" transform="translate(0,176) scale(1,-1)">1.000</text>
+			<text x="10" y="64" style="font-family: Times-Roman; font-size: 9px;fill: rgb(0%,0%,0%); stroke:none;" transform="translate(0,128) scale(1,-1)">Hybrid</text>
+			<rect x="130" y="62" width="277.5" height="12" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(13%,36%,46%); fill-rule: evenodd;"/>
+			<text x="440" y="64" style="font-family: Times-Roman; font-size: 9px;fill: rgb(0%,0%,0%); stroke:none;" transform="translate(0,128) scale(1,-1)">0.925</text>
+			<text x="10" y="40" style="font-family: Times-Roman; font-size: 9px;fill: rgb(0%,0%,0%); stroke:none;" transform="translate(0,80) scale(1,-1)">Hybrid + reranker</text>
+			<rect x="130" y="38" width="300.0" height="12" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(13%,36%,46%); fill-rule: evenodd;"/>
+			<text x="440" y="40" style="font-family: Times-Roman; font-size: 9px;fill: rgb(0%,0%,0%); stroke:none;" transform="translate(0,80) scale(1,-1)">1.000</text>
+			<text x="130" y="7" style="font-family: Times-Roman; font-size: 8px;fill: rgb(0%,0%,0%); stroke:none;" transform="translate(0,14) scale(1,-1)">0</text>
+			<text x="427" y="7" style="font-family: Times-Roman; font-size: 8px;fill: rgb(0%,0%,0%); stroke:none;" transform="translate(0,14) scale(1,-1)">1</text>
+		</g>
+	</g>
+</svg>

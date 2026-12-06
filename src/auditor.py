@@ -31,7 +31,11 @@ class IntegrityAuditor:
         q = query.strip() if isinstance(query, str) else ""
         result = Audit(q, self.mode, policy=asdict(p))
         sources = {}
-        if isinstance(chunks, (list, tuple)) and chunks and all(isinstance(c, SourcedText) for c in chunks):
+        if (
+            isinstance(chunks, (list, tuple))
+            and chunks
+            and all(isinstance(c, SourcedText) for c in chunks)
+        ):
             if len({c.id for c in chunks}) != len(chunks):
                 raise ValueError("Duplicate source identifiers.")
             sources = dict(enumerate(chunks, 1))
@@ -52,8 +56,8 @@ class IntegrityAuditor:
                 if not text.strip():
                     continue
                 if i in sources:
-                    c=sources[i]
-                    result.chunks.append(Chunk(c.id,i,text,source=c.source))
+                    c = sources[i]
+                    result.chunks.append(Chunk(c.id, i, text, source=c.source))
                     continue
                 key = hashlib.sha256(text.encode()).hexdigest()[:16]
                 seen[key] = seen.get(key, 0) + 1

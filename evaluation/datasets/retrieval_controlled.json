@@ -1,0 +1,537 @@
+{
+  "version": 1,
+  "corpora": {
+    "dev": {
+      "lending": "Loan periods for printed books are 21 days. Members can extend a loan through the circulation desk.",
+      "archive": "The manuscript room admits visitors by appointment. Gloves are supplied at the entrance.",
+      "cards": "Replacement library cards cost 6 euros. A lost card can be disabled at reception.",
+      "rail": "The Foxline night train departs from platform seven at 22:10.",
+      "railbike": "A bicycle reservation is compulsory on the Foxline night train.",
+      "bag": "Each passenger may check two bags on the Canyon coach. Oversized bags go in the rear hold.",
+      "orchid": "Orchid seedlings belong in the shaded greenhouse. Water them on Tuesday mornings.",
+      "soil": "The seed library stores compost in bin G-19. Spare spades hang on the north wall.",
+      "oven": "The bread oven must preheat for 25 minutes before baking.",
+      "bread": "The rye loaf contains sesame seeds. It is sold at the bakery on Thursdays.",
+      "returns": "Unsold bread goes to the community kitchen each evening.",
+      "repair": "Submit a repair ticket using form MA-31. The maintenance office closes at noon.",
+      "d1": "The parking office sells visitor passes. The museum shop accepts bank cards.",
+      "d2": "Commuters may buy paper train timetables in the station shop."
+    },
+    "test": {
+      "auth": "Error AUTH-417 means the API signing key expired. Rotate the signing key in the account console.",
+      "quota": "The Quartz endpoint permits 90 requests per minute per client.",
+      "retry": "After a Quartz quota error, clients must wait 30 seconds before retrying.",
+      "export": "Use the X-TRACE-ID header to correlate the Quartz export with its server log.",
+      "store": "Backups of export files are retained for 14 days. Archived exports use the Delta vault.",
+      "hours": "The Meridian gallery opens at 10 am on Saturdays. The final admission is at 5 pm.",
+      "tickets": "Undergraduate students enter the Meridian gallery for free with a current campus ID.",
+      "cloak": "Large backpacks must be left at the cloakroom beside the west door.",
+      "audio": "Audio tours can be collected from the information counter in the courtyard.",
+      "grant": "The Beacon bursary pays 800 euros per recipient. Funds are paid in September.",
+      "apply": "Beacon bursary applicants must submit their portfolio by 18 August.",
+      "residency": "Beacon bursary applicants must have lived in the district for two years.",
+      "cat": "The Oriel seed catalogue lists native grasses under code GR-82.",
+      "order": "Oriel seed orders are dispatched within four working days.",
+      "refund": "Oriel refunds damaged seed packets when the customer supplies a photo.",
+      "freight": "The courier charges 12 euros for a refrigerated parcel. Delivery is available on weekdays.",
+      "box": "Refrigerated parcels must weigh no more than seven kilograms.",
+      "desk": "Encrypted service tokens are renewed automatically for the public kiosk.",
+      "other": "The gallery shop sells audio recordings. Members receive a printed catalogue.",
+      "paper": "The district art festival accepts portfolios until 9 July. The prize covers travel costs.",
+      "alt": "The Quartz staging endpoint permits 12 requests per minute for experimental accounts.",
+      "safe": "The courier issues tracking codes by email. Dry parcels are collected at its east depot."
+    }
+  },
+  "questions": [
+    {
+      "split": "dev",
+      "family": "loan-days",
+      "category": "numeric",
+      "query": "How long may I keep a borrowed printed book?",
+      "aspects": [
+        {
+          "doc": "lending",
+          "span": "21 days"
+        }
+      ]
+    },
+    {
+      "split": "dev",
+      "family": "library-extension",
+      "category": "paraphrase",
+      "query": "Where can a member renew a book loan?",
+      "aspects": [
+        {
+          "doc": "lending",
+          "span": "circulation desk"
+        }
+      ]
+    },
+    {
+      "split": "dev",
+      "family": "manuscripts",
+      "category": "exact",
+      "query": "How can I visit the manuscript room?",
+      "aspects": [
+        {
+          "doc": "archive",
+          "span": "by appointment"
+        }
+      ]
+    },
+    {
+      "split": "dev",
+      "family": "lost-card",
+      "category": "multi_aspect",
+      "query": "What does a replacement card cost and where can a lost one be disabled?",
+      "aspects": [
+        {
+          "doc": "cards",
+          "span": "6 euros"
+        },
+        {
+          "doc": "cards",
+          "span": "at reception"
+        }
+      ]
+    },
+    {
+      "split": "dev",
+      "family": "train-location",
+      "category": "multi_aspect",
+      "query": "Which platform and departure time apply to the Foxline night train?",
+      "aspects": [
+        {
+          "doc": "rail",
+          "span": "platform seven"
+        },
+        {
+          "doc": "rail",
+          "span": "22:10"
+        }
+      ]
+    },
+    {
+      "split": "dev",
+      "family": "bike",
+      "category": "multi_document",
+      "query": "Where does the Foxline night train depart and what must a cyclist reserve?",
+      "aspects": [
+        {
+          "doc": "rail",
+          "span": "platform seven"
+        },
+        {
+          "doc": "railbike",
+          "span": "bicycle reservation"
+        }
+      ]
+    },
+    {
+      "split": "dev",
+      "family": "bus-bags",
+      "category": "numeric",
+      "query": "How many bags can a Canyon coach passenger check?",
+      "aspects": [
+        {
+          "doc": "bag",
+          "span": "two bags"
+        }
+      ]
+    },
+    {
+      "split": "dev",
+      "family": "big-bag",
+      "category": "paraphrase",
+      "query": "Where does the bus stow bulky luggage?",
+      "aspects": [
+        {
+          "doc": "bag",
+          "span": "rear hold"
+        }
+      ]
+    },
+    {
+      "split": "dev",
+      "family": "orchid",
+      "category": "multi_aspect",
+      "query": "Where and when should orchid seedlings be watered?",
+      "aspects": [
+        {
+          "doc": "orchid",
+          "span": "shaded greenhouse"
+        },
+        {
+          "doc": "orchid",
+          "span": "Tuesday mornings"
+        }
+      ]
+    },
+    {
+      "split": "dev",
+      "family": "compost",
+      "category": "identifier",
+      "query": "What does bin G-19 hold?",
+      "aspects": [
+        {
+          "doc": "soil",
+          "span": "compost"
+        }
+      ]
+    },
+    {
+      "split": "dev",
+      "family": "oven",
+      "category": "numeric",
+      "query": "How many minutes does the bread oven need to warm up?",
+      "aspects": [
+        {
+          "doc": "oven",
+          "span": "25 minutes"
+        }
+      ]
+    },
+    {
+      "split": "dev",
+      "family": "surplus",
+      "category": "paraphrase",
+      "query": "Who receives the bakery's leftover loaves?",
+      "aspects": [
+        {
+          "doc": "returns",
+          "span": "community kitchen"
+        }
+      ]
+    },
+    {
+      "split": "dev",
+      "family": "repair",
+      "category": "identifier",
+      "query": "Which form opens a maintenance repair ticket?",
+      "aspects": [
+        {
+          "doc": "repair",
+          "span": "MA-31"
+        }
+      ]
+    },
+    {
+      "split": "dev",
+      "family": "loaf",
+      "category": "exact",
+      "query": "Which seeds does the rye loaf contain?",
+      "aspects": [
+        {
+          "doc": "bread",
+          "span": "sesame seeds"
+        }
+      ]
+    },
+    {
+      "split": "dev",
+      "family": "seat",
+      "category": "unanswerable",
+      "query": "How much does a reserved Foxline sleeper berth cost?",
+      "aspects": []
+    },
+    {
+      "split": "dev",
+      "family": "deposit",
+      "category": "unanswerable",
+      "query": "What deposit is required for a manuscript appointment?",
+      "aspects": []
+    },
+    {
+      "split": "test",
+      "family": "auth-fix",
+      "category": "identifier",
+      "query": "What should I do after AUTH-417?",
+      "aspects": [
+        {
+          "doc": "auth",
+          "span": "Rotate the signing key"
+        }
+      ]
+    },
+    {
+      "split": "test",
+      "family": "quota",
+      "category": "numeric",
+      "query": "How many requests per minute may one client send to the Quartz endpoint?",
+      "aspects": [
+        {
+          "doc": "quota",
+          "span": "90 requests per minute"
+        }
+      ]
+    },
+    {
+      "split": "test",
+      "family": "retry",
+      "category": "numeric",
+      "query": "How long should clients delay a retry after a Quartz quota error?",
+      "aspects": [
+        {
+          "doc": "retry",
+          "span": "30 seconds"
+        }
+      ]
+    },
+    {
+      "split": "test",
+      "family": "q-both",
+      "category": "multi_document",
+      "query": "What is the Quartz production rate limit and how long must clients wait after exceeding it?",
+      "aspects": [
+        {
+          "doc": "quota",
+          "span": "90 requests per minute"
+        },
+        {
+          "doc": "retry",
+          "span": "30 seconds"
+        }
+      ]
+    },
+    {
+      "split": "test",
+      "family": "trace",
+      "category": "abbreviation",
+      "query": "Which HTTP header links a Quartz export to a server log?",
+      "aspects": [
+        {
+          "doc": "export",
+          "span": "X-TRACE-ID"
+        }
+      ]
+    },
+    {
+      "split": "test",
+      "family": "vault",
+      "category": "multi_aspect",
+      "query": "Where are archived exports kept and how long are export backups retained?",
+      "aspects": [
+        {
+          "doc": "store",
+          "span": "Delta vault"
+        },
+        {
+          "doc": "store",
+          "span": "14 days"
+        }
+      ]
+    },
+    {
+      "split": "test",
+      "family": "opening",
+      "category": "numeric",
+      "query": "When does the Meridian gallery open on Saturday?",
+      "aspects": [
+        {
+          "doc": "hours",
+          "span": "10 am"
+        }
+      ]
+    },
+    {
+      "split": "test",
+      "family": "qualify",
+      "category": "multi_aspect",
+      "query": "Who receives free Meridian admission and what identification must they show?",
+      "aspects": [
+        {
+          "doc": "tickets",
+          "span": "Undergraduate students"
+        },
+        {
+          "doc": "tickets",
+          "span": "current campus ID"
+        }
+      ]
+    },
+    {
+      "split": "test",
+      "family": "bagdrop",
+      "category": "paraphrase",
+      "query": "Where can I stow a bulky rucksack during my visit?",
+      "aspects": [
+        {
+          "doc": "cloak",
+          "span": "cloakroom beside the west door"
+        }
+      ]
+    },
+    {
+      "split": "test",
+      "family": "headset",
+      "category": "paraphrase",
+      "query": "Where do visitors pick up the recorded guide?",
+      "aspects": [
+        {
+          "doc": "audio",
+          "span": "information counter"
+        }
+      ]
+    },
+    {
+      "split": "test",
+      "family": "entrytime",
+      "category": "multi_document",
+      "query": "What time does Saturday admission start and what do students show to enter for free?",
+      "aspects": [
+        {
+          "doc": "hours",
+          "span": "10 am"
+        },
+        {
+          "doc": "tickets",
+          "span": "current campus ID"
+        }
+      ]
+    },
+    {
+      "split": "test",
+      "family": "funds",
+      "category": "numeric",
+      "query": "What payment does a Beacon bursary recipient receive?",
+      "aspects": [
+        {
+          "doc": "grant",
+          "span": "800 euros"
+        }
+      ]
+    },
+    {
+      "split": "test",
+      "family": "deadline",
+      "category": "exact",
+      "query": "What is the Beacon bursary portfolio deadline?",
+      "aspects": [
+        {
+          "doc": "apply",
+          "span": "18 August"
+        }
+      ]
+    },
+    {
+      "split": "test",
+      "family": "reside",
+      "category": "paraphrase",
+      "query": "How many years must a Beacon candidate have called the district home?",
+      "aspects": [
+        {
+          "doc": "residency",
+          "span": "two years"
+        }
+      ]
+    },
+    {
+      "split": "test",
+      "family": "grantcombo",
+      "category": "multi_document",
+      "query": "What is the Beacon award amount and when must the portfolio be submitted?",
+      "aspects": [
+        {
+          "doc": "grant",
+          "span": "800 euros"
+        },
+        {
+          "doc": "apply",
+          "span": "18 August"
+        }
+      ]
+    },
+    {
+      "split": "test",
+      "family": "seed-code",
+      "category": "identifier",
+      "query": "Which seeds fall under GR-82?",
+      "aspects": [
+        {
+          "doc": "cat",
+          "span": "native grasses"
+        }
+      ]
+    },
+    {
+      "split": "test",
+      "family": "shipment",
+      "category": "paraphrase",
+      "query": "How quickly will Oriel send my seed order?",
+      "aspects": [
+        {
+          "doc": "order",
+          "span": "four working days"
+        }
+      ]
+    },
+    {
+      "split": "test",
+      "family": "damaged",
+      "category": "exact",
+      "query": "What evidence does Oriel require for damaged packets?",
+      "aspects": [
+        {
+          "doc": "refund",
+          "span": "a photo"
+        }
+      ]
+    },
+    {
+      "split": "test",
+      "family": "cold",
+      "category": "multi_document",
+      "query": "What does a chilled parcel cost to ship and how heavy can it be?",
+      "aspects": [
+        {
+          "doc": "freight",
+          "span": "12 euros"
+        },
+        {
+          "doc": "box",
+          "span": "seven kilograms"
+        }
+      ]
+    },
+    {
+      "split": "test",
+      "family": "coldwhen",
+      "category": "exact",
+      "query": "On which days can refrigerated parcels be delivered?",
+      "aspects": [
+        {
+          "doc": "freight",
+          "span": "weekdays"
+        }
+      ]
+    },
+    {
+      "split": "test",
+      "family": "sso",
+      "category": "unanswerable",
+      "query": "Does Quartz support SAML single sign-on?",
+      "aspects": []
+    },
+    {
+      "split": "test",
+      "family": "kids",
+      "category": "unanswerable",
+      "query": "What is the entry price for children at the Meridian gallery?",
+      "aspects": []
+    },
+    {
+      "split": "test",
+      "family": "track",
+      "category": "unanswerable",
+      "query": "What is the Beacon bursary appeal period?",
+      "aspects": []
+    },
+    {
+      "split": "test",
+      "family": "overnight",
+      "category": "unanswerable",
+      "query": "Does Oriel offer overnight international delivery?",
+      "aspects": []
+    }
+  ]
+}
