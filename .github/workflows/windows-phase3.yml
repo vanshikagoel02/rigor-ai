@@ -1,0 +1,42 @@
+name: Windows Phase 3 verification
+on:
+  push:
+    branches: ["rigor-v2/phase-3-corrective-retrieval"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          architecture: x64
+      - name: Verify upgrade from the single-branch Phase 2 clone
+        shell: pwsh
+        run: |
+          git clone --quiet --single-branch --branch rigor-v2/phase-2-retrieval https://github.com/vanshikagoel02/rigor-ai.git "$env:RUNNER_TEMP/rigor-upgrade"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Set-Location "$env:RUNNER_TEMP/rigor-upgrade"
+          git remote set-branches --add origin rigor-v2/phase-3-corrective-retrieval
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          git fetch origin
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          git switch rigor-v2/phase-3-corrective-retrieval
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          if (!(Test-Path "scripts/verify_phase3.py")) { throw "Phase 3 checkout incomplete" }
+      - name: Install and verify real models
+        shell: cmd
+        run: setup_windows.cmd
+      - name: Run application and retrieval tests
+        shell: pwsh
+        run: .\.venv\Scripts\python.exe -m pytest -q
+      - name: Check benchmark and research figures
+        shell: pwsh
+        run: |
+          .\.venv\Scripts\python.exe -m evaluation.correction_benchmark --split dev --no-ablations --output build/phase3
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          .\.venv\Scripts\python.exe -m evaluation.correction_figures --input build/phase3

@@ -274,6 +274,10 @@ def source_evidence(audit, parts):
     rows = []
     for a in audit.aspects:
         for e in a.evidence:
+            if e.chunk not in lookup:
+                supplied = next(c for c in audit.chunks if c.id == e.chunk)
+                rows.append(dict(aspect=a.text, **asdict(e), source=supplied.source))
+                continue
             p = lookup[e.chunk]
             left, right = p.source_span(e.start, e.end)
             rows.append(

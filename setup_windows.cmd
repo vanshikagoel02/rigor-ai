@@ -24,11 +24,13 @@ if errorlevel 1 exit /b 1
 if errorlevel 1 exit /b 1
 ".venv\Scripts\python.exe" -m scripts.verify_phase2
 if errorlevel 1 exit /b 1
+".venv\Scripts\python.exe" -m scripts.verify_phase3
+if errorlevel 1 exit /b 1
 echo Ready. Run .\.venv\Scripts\python.exe -m streamlit run app.py
 exit /b 0
 :needpython
 echo Install 64-bit Python 3.12. Use a fresh folder if the existing .venv is incompatible.
 exit /b 1
 :wrongfolder
-echo Missing dependency files. Use the rigor-v2/phase-2-retrieval branch.
+echo Missing dependency files. Use the rigor-v2/phase-3-corrective-retrieval branch.
 exit /b 1

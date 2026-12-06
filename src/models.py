@@ -1,9 +1,9 @@
 """CPU ONNX adapters; no implicit downloads or changes of scoring method."""
 
-from collections import OrderedDict
-from functools import cached_property
 import json
 import os
+from collections import OrderedDict
+from functools import cached_property
 from time import perf_counter
 
 import numpy as np
@@ -70,6 +70,7 @@ class Models:
         self.manifest = manifest if manifest is not None else model_manifest()
         self.graphs = {}
         self.cache = OrderedDict()
+        self.parse_cache = OrderedDict()
         self.used = set()
         self.load_seconds = 0.0
 
@@ -103,7 +104,11 @@ class Models:
 
     def parse(self, text):
         self.used.add("parser")
-        return self.parser(text)
+        if text not in self.parse_cache:
+            self.parse_cache[text] = self.parser(text)
+            if len(self.parse_cache) > 512:
+                self.parse_cache.popitem(last=False)
+        return self.parse_cache[text]
 
     def provenance(self):
         return {
