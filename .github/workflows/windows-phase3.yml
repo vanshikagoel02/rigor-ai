@@ -15,6 +15,19 @@ jobs:
         with:
           python-version: "3.12"
           architecture: x64
+      - name: Verify upgrade from the single-branch Phase 2 clone
+        shell: pwsh
+        run: |
+          git clone --quiet --single-branch --branch rigor-v2/phase-2-retrieval https://github.com/vanshikagoel02/rigor-ai.git "$env:RUNNER_TEMP/rigor-upgrade"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Set-Location "$env:RUNNER_TEMP/rigor-upgrade"
+          git remote set-branches --add origin rigor-v2/phase-3-corrective-retrieval
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          git fetch origin
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          git switch rigor-v2/phase-3-corrective-retrieval
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          if (!(Test-Path "scripts/verify_phase3.py")) { throw "Phase 3 checkout incomplete" }
       - name: Install and verify real models
         shell: cmd
         run: setup_windows.cmd

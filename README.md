@@ -9,8 +9,9 @@ The **Correction Studio** searches for missing evidence, compares the new contex
 From your working Phase 2 checkout in PowerShell, fetch the new branch explicitly. This also works if the original clone used `--single-branch`.
 
 ```powershell
-git fetch origin refs/heads/rigor-v2/phase-3-corrective-retrieval:refs/remotes/origin/rigor-v2/phase-3-corrective-retrieval
-git switch --track origin/rigor-v2/phase-3-corrective-retrieval
+git remote set-branches --add origin rigor-v2/phase-3-corrective-retrieval
+git fetch origin
+git switch rigor-v2/phase-3-corrective-retrieval
 .\setup_windows.cmd
 .\.venv\Scripts\python.exe -m streamlit run app.py
 ```
