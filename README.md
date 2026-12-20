@@ -2,7 +2,20 @@
 
 RIGOR-AI retrieves passages from a local document collection and checks whether they contain the evidence needed to answer a question. Each result carries its document, page or heading, and character offsets. You can also audit passages supplied by an external RAG system.
 
-## Run Phase 3 on Windows
+## Run the Phase 4 research workspace on Windows
+
+Install Git, Node.js 24 LTS and 64-bit Python 3.12. From PowerShell:
+
+```powershell
+git clone --branch rigor-v2/phase-4-platform https://github.com/vanshikagoel02/rigor-ai.git
+cd rigor-ai
+.\setup_platform.cmd
+.\run_platform.cmd
+```
+
+Open http://127.0.0.1:5173. The first setup installs dependencies and downloads the local model files. Subsequent launches need only the run command. Close both server windows to stop. See [Phase 4 workflows and screenshots](docs/phase4.md).
+
+## Run the Phase 3 Streamlit interface on Windows
 
 The **Correction Studio** searches for missing evidence, compares the new context against the previous audit, and records the reason for accepting or rejecting it. It uses the same local CPU models as the document retrieval workspace.
 

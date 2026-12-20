@@ -32,3 +32,6 @@ build/
 *.sqlite3-wal
 *.sqlite3-shm
 wheelhouse/
+node_modules/
+test-results/
+playwright-report/

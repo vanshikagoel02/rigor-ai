@@ -1,0 +1,25 @@
+name: Windows Phase 4 workspace
+on:
+  push:
+    branches: [rigor-v2/phase-4-platform]
+  workflow_dispatch:
+jobs:
+  workspace:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Install models and build workspace
+        shell: cmd
+        run: setup_platform.cmd
+      - name: Engine and API regression suite
+        run: .\.venv\Scripts\python.exe -m pytest -q
+      - name: Browser workflows
+        working-directory: frontend
+        run: npm test
